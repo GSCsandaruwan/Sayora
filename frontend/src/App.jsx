@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import TextToSignPage from './pages/TextToSignPage';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('login');
   const [user, setUser] = useState(null);
+  const [currentPage, setCurrentPage] = useState('dashboard'); // test කරන්න 'dashboard' දාන්න
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
@@ -25,11 +26,25 @@ function App() {
           onLoginSuccess={handleLoginSuccess}
         />
       )}
+
       {currentPage === 'register' && (
         <RegisterPage onNavigate={setCurrentPage} />
       )}
+
       {currentPage === 'dashboard' && (
-        <DashboardPage user={user || { name: 'Chathuni' }} onLogout={handleLogout} />
+        <DashboardPage
+          user={user || { name: 'Chathuni' }}
+          onNavigate={setCurrentPage}
+          onLogout={handleLogout}
+        />
+      )}
+
+      {currentPage === 'text-to-sign' && (
+        <TextToSignPage
+          user={user || { name: 'Chathuni' }}
+          onNavigate={setCurrentPage}
+          onLogout={handleLogout}
+        />
       )}
     </>
   );
