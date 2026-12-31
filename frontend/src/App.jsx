@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+<<<<<<< Updated upstream
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import LoginPage from './pages/LoginPage';
@@ -10,21 +11,20 @@ import VoiceToSignPage from './pages/VoiceToSignPage';
 import LearningCenterPage from './pages/LearningCenterPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
+=======
+import DashboardPage from './DashboardPage';
+import VoiceToSignPage from './VoiceToSignPage';
+>>>>>>> Stashed changes
 
-function App() {
-  const [currentPage, setCurrentPage] = useState('login');
-  const [user, setUser] = useState(null);
-
-  const handleLoginSuccess = (userData) => {
-    setUser(userData);
-    setCurrentPage('dashboard');
-  };
+export default function App() {
+  const [currentPage, setCurrentPage] = useState('dashboard');
+  const user = { name: 'Chathuni' };
 
   const handleLogout = () => {
-    setUser(null);
-    setCurrentPage('login');
+    alert('Logged out!');
   };
 
+<<<<<<< Updated upstream
   const currentUser = user || { name: 'Sayora' };
 
   const pageProps = {
@@ -48,10 +48,19 @@ function App() {
       <LoginPage
         onNavigate={setCurrentPage}
         onLoginSuccess={handleLoginSuccess}
+=======
+  if (currentPage === 'voice-to-sign') {
+    return (
+      <VoiceToSignPage
+        user={user}
+        onLogout={handleLogout}
+        onNavigate={setCurrentPage}
+>>>>>>> Stashed changes
       />
     );
   }
 
+<<<<<<< Updated upstream
   if (currentPage === 'register') {
     return <RegisterPage onNavigate={setCurrentPage} />;
   }
@@ -92,7 +101,13 @@ function App() {
         </div>
       )}
     </>
+=======
+  return (
+    <DashboardPage
+      user={user}
+      onLogout={handleLogout}
+      onNavigate={setCurrentPage}
+    />
+>>>>>>> Stashed changes
   );
 }
-
-export default App;
