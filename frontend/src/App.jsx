@@ -1,10 +1,11 @@
-
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import LearningCenter from './pages/LearningCenter'
 
 const API_URL = 'http://127.0.0.1:8001'
 
 function App() {
+  const [activePage, setActivePage] = useState('translator')
   const [backendStatus, setBackendStatus] = useState('Checking...')
   const [backendMessage, setBackendMessage] = useState('')
 
@@ -139,6 +140,38 @@ function App() {
           </div>
         </div>
 
+        {/* Page මාරු කරන Buttons */}
+        <nav style={{ display: 'flex', gap: '10px' }}>
+          <button
+            onClick={() => setActivePage('translator')}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              border: 'none',
+              cursor: 'pointer',
+              background: activePage === 'translator' ? '#0f766e' : '#e2e8f0',
+              color: activePage === 'translator' ? 'white' : '#334155',
+              fontWeight: '600'
+            }}
+          >
+            Live Translator
+          </button>
+          <button
+            onClick={() => setActivePage('learning')}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              border: 'none',
+              cursor: 'pointer',
+              background: activePage === 'learning' ? '#0f766e' : '#e2e8f0',
+              color: activePage === 'learning' ? 'white' : '#334155',
+              fontWeight: '600'
+            }}
+          >
+            Learning Center
+          </button>
+        </nav>
+
         <div className="status">
           <span
             className="status-dot"
@@ -158,184 +191,188 @@ function App() {
         </div>
       </header>
 
-      <main className="container">
+      {activePage === 'learning' ? (
+        <LearningCenter />
+      ) : (
+        <main className="container">
 
-        {/* WELCOME SECTION */}
-        <section className="welcome">
-          <div>
-            <p className="eyebrow">REAL-TIME TRANSLATION</p>
-
-            <h1>
-              Breaking barriers,<br />
-              <span>one sign at a time.</span>
-            </h1>
-
-            <p className="subtitle">
-              Communicate naturally with real-time American Sign Language
-              recognition and English translation.
-            </p>
-          </div>
-
-          <div className="hero-symbol">✦</div>
-        </section>
-
-        {/* MAIN WORKSPACE */}
-        <section className="workspace">
-
-          {/* CAMERA PANEL */}
-          <div className="panel camera-panel">
-
-            <div className="panel-heading">
-              <div>
-                <h3>Live Camera</h3>
-                <p>Camera input and sign detection</p>
-              </div>
-
-              <span className="live-badge">
-                {isCameraOn ? '● LIVE' : '● OFFLINE'}
-              </span>
-            </div>
-
-            <div className="camera-screen">
-
-              {isCameraOn ? (
-                <video
-                  ref={videoRef}
-                  className="camera-video"
-                  autoPlay
-                  playsInline
-                  muted
-                />
-              ) : (
-                <div className="camera-placeholder">
-                  <div className="camera-icon">◉</div>
-
-                  <h3>Camera is not started</h3>
-
-                  <p>
-                    Start your camera to see the live preview.
-                  </p>
-
-                  {cameraError && (
-                    <p className="camera-error">
-                      {cameraError}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="camera-corner top-left"></div>
-              <div className="camera-corner top-right"></div>
-              <div className="camera-corner bottom-left"></div>
-              <div className="camera-corner bottom-right"></div>
-
-            </div>
-
-            <button
-              className={isCameraOn ? 'stop-button' : 'start-button'}
-              onClick={isCameraOn ? stopCamera : startCamera}
-            >
-              {isCameraOn ? '■ Stop Camera' : '▶ Start Camera'}
-            </button>
-
-          </div>
-
-          {/* TRANSLATION PANEL */}
-          <div className="panel translation-panel">
-
-            <div className="panel-heading">
-              <div>
-                <h3>English Translation</h3>
-                <p>Recognized sign language output</p>
-              </div>
-
-              <span className="language-badge">
-                ASL → EN
-              </span>
-            </div>
-
-            <div className="translation-screen">
-
-              {translation || (
-                <div className="empty-translation">
-                  <div className="text-icon">Aa</div>
-
-                  <h3>Waiting for signs...</h3>
-
-                  <p>
-                    Your English translation will appear here.
-                  </p>
-                </div>
-              )}
-
-            </div>
-
-            <div className="translation-actions">
-
-              <button
-                className="voice-button"
-                onClick={toggleVoice}
-              >
-                {voiceEnabled ? '🔊 Voice ON' : '🔇 Voice OFF'}
-              </button>
-
-              <button
-                className="clear-button"
-                onClick={clearText}
-              >
-                Clear Text
-              </button>
-
-            </div>
-
-            <div className="voice-info">
-              <span>●</span>
-              Voice output preference
-
-              <strong>
-                {voiceEnabled ? 'Enabled' : 'Disabled'}
-              </strong>
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* TRANSLATION HISTORY */}
-        <section className="panel history-panel">
-
-          <div className="panel-heading">
+          {/* WELCOME SECTION */}
+          <section className="welcome">
             <div>
-              <h3>Translation History</h3>
-              <p>Your recent translated sentences</p>
+              <p className="eyebrow">REAL-TIME TRANSLATION</p>
+
+              <h1>
+                Breaking barriers,<br />
+                <span>one sign at a time.</span>
+              </h1>
+
+              <p className="subtitle">
+                Communicate naturally with real-time American Sign Language
+                recognition and English translation.
+              </p>
             </div>
 
-            <span className="history-count">
-              {history.length} records
-            </span>
-          </div>
+            <div className="hero-symbol">✦</div>
+          </section>
 
-          {history.length === 0 ? (
-            <div className="history-empty">
-              No translation history yet. Start signing to begin.
-            </div>
-          ) : (
-            history.map((item, index) => (
-              <div className="history-item" key={index}>
-                {item}
+          {/* MAIN WORKSPACE */}
+          <section className="workspace">
+
+            {/* CAMERA PANEL */}
+            <div className="panel camera-panel">
+
+              <div className="panel-heading">
+                <div>
+                  <h3>Live Camera</h3>
+                  <p>Camera input and sign detection</p>
+                </div>
+
+                <span className="live-badge">
+                  {isCameraOn ? '● LIVE' : '● OFFLINE'}
+                </span>
               </div>
-            ))
-          )}
 
-        </section>
+              <div className="camera-screen">
 
-        {/* FOOTER */}
-        <footer>
-          <p>ASLBridge · Real-Time Sign Language Translation</p>
-          <p>AI-powered communication platform</p>
-        </footer>
+                {isCameraOn ? (
+                  <video
+                    ref={videoRef}
+                    className="camera-video"
+                    autoPlay
+                    playsInline
+                    muted
+                  />
+                ) : (
+                  <div className="camera-placeholder">
+                    <div className="camera-icon">◉</div>
 
-      </main>
+                    <h3>Camera is not started</h3>
+
+                    <p>
+                      Start your camera to see the live preview.
+                    </p>
+
+                    {cameraError && (
+                      <p className="camera-error">
+                        {cameraError}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="camera-corner top-left"></div>
+                <div className="camera-corner top-right"></div>
+                <div className="camera-corner bottom-left"></div>
+                <div className="camera-corner bottom-right"></div>
+
+              </div>
+
+              <button
+                className={isCameraOn ? 'stop-button' : 'start-button'}
+                onClick={isCameraOn ? stopCamera : startCamera}
+              >
+                {isCameraOn ? '■ Stop Camera' : '▶ Start Camera'}
+              </button>
+
+            </div>
+
+            {/* TRANSLATION PANEL */}
+            <div className="panel translation-panel">
+
+              <div className="panel-heading">
+                <div>
+                  <h3>English Translation</h3>
+                  <p>Recognized sign language output</p>
+                </div>
+
+                <span className="language-badge">
+                  ASL → EN
+                </span>
+              </div>
+
+              <div className="translation-screen">
+
+                {translation || (
+                  <div className="empty-translation">
+                    <div className="text-icon">Aa</div>
+
+                    <h3>Waiting for signs...</h3>
+
+                    <p>
+                      Your English translation will appear here.
+                    </p>
+                  </div>
+                )}
+
+              </div>
+
+              <div className="translation-actions">
+
+                <button
+                  className="voice-button"
+                  onClick={toggleVoice}
+                >
+                  {voiceEnabled ? '🔊 Voice ON' : '🔇 Voice OFF'}
+                </button>
+
+                <button
+                  className="clear-button"
+                  onClick={clearText}
+                >
+                  Clear Text
+                </button>
+
+              </div>
+
+              <div className="voice-info">
+                <span>●</span>
+                Voice output preference
+
+                <strong>
+                  {voiceEnabled ? 'Enabled' : 'Disabled'}
+                </strong>
+              </div>
+
+            </div>
+
+          </section>
+
+          {/* TRANSLATION HISTORY */}
+          <section className="panel history-panel">
+
+            <div className="panel-heading">
+              <div>
+                <h3>Translation History</h3>
+                <p>Your recent translated sentences</p>
+              </div>
+
+              <span className="history-count">
+                {history.length} records
+              </span>
+            </div>
+
+            {history.length === 0 ? (
+              <div className="history-empty">
+                No translation history yet. Start signing to begin.
+              </div>
+            ) : (
+              history.map((item, index) => (
+                <div className="history-item" key={index}>
+                  {item}
+                </div>
+              ))
+            )}
+
+          </section>
+
+          {/* FOOTER */}
+          <footer>
+            <p>ASLBridge · Real-Time Sign Language Translation</p>
+            <p>AI-powered communication platform</p>
+          </footer>
+
+        </main>
+      )}
     </div>
   )
 }
