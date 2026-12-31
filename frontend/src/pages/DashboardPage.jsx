@@ -12,7 +12,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 
-export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate }) {
+export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate}) {
   const quickActions = [
     {
       title: 'Sign to Text',
@@ -69,9 +69,13 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, o
                 Translation
               </p>
               <div className="space-y-1">
-                <a href="#sign-to-text" className="flex items-center gap-3 px-3 py-2 rounded-[8px] text-slate-300 hover:bg-white/10">
+                <a href="#sign-to-text" onClick={(e) => {
+    e.preventDefault();
+    onNavigate('sign-to-text');
+  }}className="flex items-center gap-3 px-3 py-2 rounded-[8px] text-slate-300 hover:bg-white/10">
                   <Camera className="w-4 h-4" /> Sign to Text
                 </a>
+                
                 <a href="#text-to-sign" className="flex items-center gap-3 px-3 py-2 rounded-[8px] text-slate-300 hover:bg-white/10">
                   <Type className="w-4 h-4" /> Text to Sign
                 </a>

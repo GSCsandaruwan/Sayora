@@ -3,6 +3,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import LearningCenterPage from './pages/LearningCenterPage'; // Learning Center Page
+import SignToTextPage from "./pages/SignToTextPage";
 
 function App() {
   const [currentPage, setCurrentPage] = useState('login');
@@ -50,6 +51,12 @@ function App() {
           onNavigate={setCurrentPage}
         />
       )}
+
+      {/* sign to text */}
+
+      {currentPage === 'sign-to-text' && (
+  <SignToTextPage onNavigate={setCurrentPage} />
+)}
     </>
   );
 }
