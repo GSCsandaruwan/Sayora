@@ -19,7 +19,7 @@ export default function Sidebar({ activePage = 'dashboard', onNavigate, onLogout
     }`;
 
   return (
-    <aside className="w-64 bg-[#142D4E] text-white flex flex-col justify-between hidden md:flex min-h-screen">
+    <aside className="w-64 bg-[#142D4E] text-white flex flex-col justify-between hidden md:flex h-screen sticky top-0 shrink-0">
       <div>
         {/* Logo */}
         <div className="p-6 border-b border-white/10">

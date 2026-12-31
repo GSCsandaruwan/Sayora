@@ -1,9 +1,7 @@
 import React from 'react';
 import { Camera, Type, Mic, BookOpen, ArrowRight } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
-import Header from '../components/Header';
 
-export default function DashboardPage({ user = { name: 'Sayora' }, onLogout, onNavigate }) {
+export default function DashboardPage({ user = { name: 'Sayora' }, onNavigate }) {
   const quickActions = [
     {
       title: 'Sign to Text',
@@ -42,82 +40,66 @@ export default function DashboardPage({ user = { name: 'Sayora' }, onLogout, onN
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#F5F8FA] font-sans">
-      {/* Reusable Sidebar Component */}
-      <Sidebar
-        activePage="dashboard"
-        onNavigate={onNavigate}
-        onLogout={onLogout}
-      />
+    <div className="space-y-6">
+      {/* Welcome Card */}
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
+        <h3 className="text-[22px] font-bold text-[#142D4E]">
+          Welcome back, {user.name}! 👋
+        </h3>
+        <p className="text-[14px] text-[#64748B] mt-1">
+          AI-Powered Sri Lankan Sign Language (SLSL) Communication Platform — bridge the gap instantly.
+        </p>
+        <div className="inline-block mt-3 px-3 py-1 bg-[#F5F8FA] border border-[#E2E8F0] rounded-full text-[12px] font-medium text-[#1E293B]">
+          Total Translations: 1,428 • Accuracy Rate: 98.4%
+        </div>
+      </div>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col">
-        {/* Reusable Header Component */}
-        <Header title="Dashboard" user={user} />
-
-        {/* Dashboard Body */}
-        <main className="p-6 space-y-6">
-          {/* Welcome Card */}
-          <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
-            <h3 className="text-[22px] font-bold text-[#142D4E]">
-              Welcome back, {user.name}! 👋
-            </h3>
-            <p className="text-[14px] text-[#64748B] mt-1">
-              AI-Powered Sri Lankan Sign Language (SLSL) Communication Platform — bridge the gap instantly.
-            </p>
-            <div className="inline-block mt-3 px-3 py-1 bg-[#F5F8FA] border border-[#E2E8F0] rounded-full text-[12px] font-medium text-[#1E293B]">
-              Total Translations: 1,428 • Accuracy Rate: 98.4%
-            </div>
-          </div>
-
-          {/* Quick Actions */}
-          <div>
-            <h4 className="text-[16px] font-semibold text-[#142D4E] mb-3">Quick Actions</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {quickActions.map((card, idx) => (
-                <div key={idx} className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between">
-                  <div>
-                    <div className="mb-3">{card.icon}</div>
-                    <h5 className="text-[16px] font-semibold text-[#1E293B]">{card.title}</h5>
-                    <p className="text-[13px] text-[#64748B] mt-1 leading-relaxed">{card.desc}</p>
-                  </div>
-                  <button
-                    onClick={() => onNavigate && onNavigate(card.page)}
-                    className="mt-4 w-full h-[40px] bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
-                  >
-                    {card.btnText}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Recent Activities */}
-          <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-[16px] font-semibold text-[#142D4E]">Recent Translation Activities</h4>
-              <button className="text-[13px] text-[#0F766E] font-medium flex items-center gap-1 hover:underline cursor-pointer">
-                View All <ArrowRight className="w-3.5 h-3.5" />
+      {/* Quick Actions */}
+      <div>
+        <h4 className="text-[16px] font-semibold text-[#142D4E] mb-3">Quick Actions</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {quickActions.map((card, idx) => (
+            <div key={idx} className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between">
+              <div>
+                <div className="mb-3">{card.icon}</div>
+                <h5 className="text-[16px] font-semibold text-[#1E293B]">{card.title}</h5>
+                <p className="text-[13px] text-[#64748B] mt-1 leading-relaxed">{card.desc}</p>
+              </div>
+              <button
+                onClick={() => onNavigate && onNavigate(card.page)}
+                className="mt-4 w-full h-[40px] bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
+              >
+                {card.btnText}
               </button>
             </div>
-            <div className="divide-y divide-[#E2E8F0]">
-              {recentActivities.map((item, idx) => (
-                <div key={idx} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]">
-                  <div className="flex items-center gap-3">
-                    <span className="font-medium text-[#142D4E] w-28">{item.mode}</span>
-                    <span className="text-[#1E293B]">{item.text}</span>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-[12px] text-[#64748B]">{item.time}</span>
-                    <span className="px-2.5 py-0.5 bg-green-50 text-[#16A34A] border border-green-200 rounded-full text-[12px] font-medium">
-                      {item.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
+          ))}
+        </div>
+      </div>
+
+      {/* Recent Activities */}
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h4 className="text-[16px] font-semibold text-[#142D4E]">Recent Translation Activities</h4>
+          <button className="text-[13px] text-[#0F766E] font-medium flex items-center gap-1 hover:underline cursor-pointer">
+            View All <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <div className="divide-y divide-[#E2E8F0]">
+          {recentActivities.map((item, idx) => (
+            <div key={idx} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]">
+              <div className="flex items-center gap-3">
+                <span className="font-medium text-[#142D4E] w-28">{item.mode}</span>
+                <span className="text-[#1E293B]">{item.text}</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="text-[12px] text-[#64748B]">{item.time}</span>
+                <span className="px-2.5 py-0.5 bg-green-50 text-[#16A34A] border border-green-200 rounded-full text-[12px] font-medium">
+                  {item.status}
+                </span>
+              </div>
             </div>
-          </div>
-        </main>
+          ))}
+        </div>
       </div>
     </div>
   );
