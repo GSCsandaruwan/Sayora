@@ -12,7 +12,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 
-export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout }) {
+export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate }) {
   const quickActions = [
     {
       title: 'Sign to Text',
@@ -36,7 +36,8 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout })
       title: 'Learning Center',
       desc: 'Practice Sri Lankan Sign Language gestures & SLSL dictionary.',
       btnText: 'Start Learning',
-      icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />
+      icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
+      onClick: () => onNavigate && onNavigate('learning') // Learning Center link
     }
   ];
 
@@ -84,7 +85,14 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout })
               <p className="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
                 Learning
               </p>
-              <a href="#learning" className="flex items-center gap-3 px-3 py-2 rounded-[8px] text-slate-300 hover:bg-white/10">
+              <a
+                href="#learning"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate && onNavigate('learning');
+                }}
+                className="flex items-center gap-3 px-3 py-2 rounded-[8px] text-slate-300 hover:bg-white/10"
+              >
                 <BookOpen className="w-4 h-4" /> Learning Center
               </a>
             </div>
@@ -163,7 +171,10 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout })
                     <h5 className="text-[16px] font-semibold text-[#1E293B]">{card.title}</h5>
                     <p className="text-[13px] text-[#64748B] mt-1 leading-relaxed">{card.desc}</p>
                   </div>
-                  <button className="mt-4 w-full h-[40px] bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer">
+                  <button
+                    onClick={card.onClick}
+                    className="mt-4 w-full h-[40px] bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
+                  >
                     {card.btnText}
                   </button>
                 </div>

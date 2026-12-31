@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import LearningCenterPage from './pages/LearningCenterPage'; // Learning Center Page
 
 function App() {
   const [currentPage, setCurrentPage] = useState('login');
@@ -19,17 +20,35 @@ function App() {
 
   return (
     <>
+      {/* Login Page */}
       {currentPage === 'login' && (
         <LoginPage
           onNavigate={setCurrentPage}
           onLoginSuccess={handleLoginSuccess}
         />
       )}
+
+      {/* Register Page */}
       {currentPage === 'register' && (
         <RegisterPage onNavigate={setCurrentPage} />
       )}
+
+      {/* Dashboard Page */}
       {currentPage === 'dashboard' && (
-        <DashboardPage user={user || { name: 'Chathuni' }} onLogout={handleLogout} />
+        <DashboardPage
+          user={user || { name: 'Chathuni' }}
+          onLogout={handleLogout}
+          onNavigate={setCurrentPage}
+        />
+      )}
+
+      {/* Learning Center Page */}
+      {currentPage === 'learning' && (
+        <LearningCenterPage
+          user={user || { name: 'Chathuni' }}
+          onLogout={handleLogout}
+          onNavigate={setCurrentPage}
+        />
       )}
     </>
   );
