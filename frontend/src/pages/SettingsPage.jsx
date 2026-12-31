@@ -41,7 +41,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 w-full">
       {savedBanner && (
         <div className="bg-green-50 border border-green-200 text-[#16A34A] px-4 py-3 rounded-[8px] text-[14px] font-medium flex items-center gap-2">
           <Check className="w-4 h-4" /> Settings saved successfully!
