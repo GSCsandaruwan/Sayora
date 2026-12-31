@@ -7,17 +7,15 @@ export default function SignToText() {
   const [cameraActive, setCameraActive] = useState(false);
   const [statusText, setStatusText] = useState("Camera Stopped");
   const [recognizedSign, setRecognizedSign] = useState("—");
-  const [sinhalaText, setSinhalaText] = useState("");
   const [englishText, setEnglishText] = useState("");
   const [confidence, setConfidence] = useState(null);
-  const [selectedLang, setSelectedLang] = useState("si");
   const [continuousMode, setContinuousMode] = useState(true);
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [history, setHistory] = useState([
-    { si: "ආයුබෝවන්", en: "Hello", conf: "98.4%", time: "10:42 AM" },
-    { si: "ස්තූතියි", en: "Thank you", conf: "96.1%", time: "10:40 AM" },
-    { si: "ඔබට කොහොමද?", en: "How are you?", conf: "95.2%", time: "10:38 AM" },
-    { si: "මම සතුටුයි", en: "I am happy", conf: "94.8%", time: "10:35 AM" },
+    { en: "Hello", conf: "98.4%", time: "10:42 AM" },
+    { en: "Thank you", conf: "96.1%", time: "10:40 AM" },
+    { en: "How are you?", conf: "95.2%", time: "10:38 AM" },
+    { en: "I am happy", conf: "94.8%", time: "10:35 AM" },
   ]);
 
   // Webcam Start
@@ -54,17 +52,16 @@ export default function SignToText() {
   // Clear Text
   const clearText = () => {
     setRecognizedSign("—");
-    setSinhalaText("");
     setEnglishText("");
     setConfidence(null);
   };
 
-  // Text-to-Speech (Browser Speech Synthesis)
-  const speakText = (text, lang) => {
+  // Text-to-Speech (Browser Speech Synthesis - English)
+  const speakText = (text) => {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "si" ? "si-LK" : "en-US";
+    utterance.lang = "en-US";
     window.speechSynthesis.speak(utterance);
   };
 
@@ -74,27 +71,28 @@ export default function SignToText() {
     navigator.clipboard.writeText(text);
   };
 
-  // Demo Button (FastAPI WebSocket සම්බන්ධ කරන තුරු UI test කිරීමට)
+  // Demo Button (for testing UI before connecting FastAPI WebSocket)
   const simulateSign = () => {
     const sample = {
-      sign: "ආයුබෝවන් / Ayubowan (Greeting)",
-      si: "ආයුබෝවන්, ඔබව හමුවීම සතුටක්.",
+      sign: "Hello (Greeting)",
       en: "Hello, nice to meet you.",
       conf: "98.4%",
     };
     setRecognizedSign(sample.sign);
-    setSinhalaText(sample.si);
     setEnglishText(sample.en);
     setConfidence(sample.conf);
 
-    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     setHistory((prev) => [
-      { si: "ආයුබෝවන්", en: "Hello", conf: sample.conf, time: now },
+      { en: "Hello", conf: sample.conf, time: now },
       ...prev.slice(0, 9),
     ]);
 
     if (autoSpeak) {
-      speakText(selectedLang === "si" ? sample.si : sample.en, selectedLang);
+      speakText(sample.en);
     }
   };
 
@@ -108,7 +106,9 @@ export default function SignToText() {
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Sign to Text Translation</h1>
-          <p style={styles.subtitle}>Real-time SLSL (Sri Lankan Sign Language) Recognition</p>
+          <p style={styles.subtitle}>
+            Real-time SLSL (Sri Lankan Sign Language) Recognition
+          </p>
         </div>
         <div style={styles.headerRight}>
           <span style={styles.badgeSuccess}>● FastAPI Backend: Ready</span>
@@ -142,7 +142,9 @@ export default function SignToText() {
             {!cameraActive && (
               <div style={styles.videoPlaceholder}>
                 <p style={{ margin: 0, fontWeight: 600 }}>Webcam Preview</p>
-                <small style={{ color: "#64748B" }}>Click "Start Camera" to begin</small>
+                <small style={{ color: "#64748B" }}>
+                  Click "Start Camera" to begin
+                </small>
               </div>
             )}
             <div style={styles.statusOverlay}>{statusText}</div>
@@ -150,10 +152,18 @@ export default function SignToText() {
 
           {/* Controls */}
           <div style={styles.controls}>
-            <button onClick={startCamera} style={styles.btnPrimary} disabled={cameraActive}>
+            <button
+              onClick={startCamera}
+              style={styles.btnPrimary}
+              disabled={cameraActive}
+            >
               Start Camera
             </button>
-            <button onClick={stopCamera} style={styles.btnSecondary} disabled={!cameraActive}>
+            <button
+              onClick={stopCamera}
+              style={styles.btnSecondary}
+              disabled={!cameraActive}
+            >
               Stop Camera
             </button>
             <button onClick={clearText} style={styles.btnSecondary}>
@@ -180,22 +190,6 @@ export default function SignToText() {
             <div style={styles.recognizedBox}>{recognizedSign}</div>
           </div>
 
-          {/* Sinhala Output */}
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Sinhala Text Output</div>
-            <p style={styles.outputText}>
-              {sinhalaText || "හඳුනාගත් සිංහල පෙළ මෙහි දිස්වේ..."}
-            </p>
-            <div style={styles.smallBtnRow}>
-              <button onClick={() => speakText(sinhalaText, "si")} style={styles.btnSmall}>
-                Speak
-              </button>
-              <button onClick={() => copyText(sinhalaText)} style={styles.btnSmall}>
-                Copy
-              </button>
-            </div>
-          </div>
-
           {/* English Output */}
           <div style={styles.card}>
             <div style={styles.cardTitle}>English Text Output</div>
@@ -203,10 +197,16 @@ export default function SignToText() {
               {englishText || "Recognized English translation will appear here..."}
             </p>
             <div style={styles.smallBtnRow}>
-              <button onClick={() => speakText(englishText, "en")} style={styles.btnSmall}>
+              <button
+                onClick={() => speakText(englishText)}
+                style={styles.btnSmall}
+              >
                 Speak
               </button>
-              <button onClick={() => copyText(englishText)} style={styles.btnSmall}>
+              <button
+                onClick={() => copyText(englishText)}
+                style={styles.btnSmall}
+              >
                 Copy
               </button>
             </div>
@@ -223,27 +223,13 @@ export default function SignToText() {
               />
             </label>
             <label style={{ ...styles.toggleRow, marginTop: 10 }}>
-              <span>Autospeak Output ({selectedLang === "si" ? "Sinhala" : "English"})</span>
+              <span>Autospeak Output (English)</span>
               <input
                 type="checkbox"
                 checked={autoSpeak}
                 onChange={(e) => setAutoSpeak(e.target.checked)}
               />
             </label>
-            <div style={{ marginTop: 10, display: "flex", gap: 8 }}>
-              <button
-                onClick={() => setSelectedLang("si")}
-                style={selectedLang === "si" ? styles.langActive : styles.langBtn}
-              >
-                සිංහල
-              </button>
-              <button
-                onClick={() => setSelectedLang("en")}
-                style={selectedLang === "en" ? styles.langActive : styles.langBtn}
-              >
-                English
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -255,7 +241,7 @@ export default function SignToText() {
           {history.map((item, idx) => (
             <div key={idx} style={styles.historyRow}>
               <span>
-                <strong>{item.si}</strong> ({item.en}) · {item.conf} Confidence
+                <strong>{item.en}</strong> · {item.conf} Confidence
               </span>
               <span style={{ color: "#64748B", fontSize: 13 }}>{item.time}</span>
             </div>
@@ -271,7 +257,7 @@ const styles = {
     backgroundColor: "#F5F8FA",
     minHeight: "100vh",
     padding: "24px",
-    fontFamily: "'Inter', 'Noto Sans Sinhala', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     color: "#1E293B",
   },
   header: {
@@ -413,23 +399,6 @@ const styles = {
     alignItems: "center",
     fontSize: "14px",
     cursor: "pointer",
-  },
-  langBtn: {
-    backgroundColor: "#F1F5F9",
-    border: "1px solid #E2E8F0",
-    borderRadius: "6px",
-    padding: "6px 14px",
-    cursor: "pointer",
-    fontSize: "13px",
-  },
-  langActive: {
-    backgroundColor: "#0F766E",
-    color: "#FFFFFF",
-    border: "1px solid #0F766E",
-    borderRadius: "6px",
-    padding: "6px 14px",
-    cursor: "pointer",
-    fontSize: "13px",
   },
   historyRow: {
     display: "flex",
