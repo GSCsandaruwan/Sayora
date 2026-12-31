@@ -1,343 +1,98 @@
-
-import { useEffect, useRef, useState } from 'react'
-import './App.css'
-
-const API_URL = 'http://127.0.0.1:8001'
+import React, { useState } from 'react';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import SignToTextPage from './pages/SignToTextPage';
+import TextToSignPage from './pages/TextToSignPage';
+import VoiceToSignPage from './pages/VoiceToSignPage';
+import LearningCenterPage from './pages/LearningCenterPage';
+import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
 
 function App() {
-  const [backendStatus, setBackendStatus] = useState('Checking...')
-  const [backendMessage, setBackendMessage] = useState('')
+  const [currentPage, setCurrentPage] = useState('login');
+  const [user, setUser] = useState(null);
 
-  const [voiceEnabled, setVoiceEnabled] = useState(true)
-  const [isCameraOn, setIsCameraOn] = useState(false)
-  const [cameraError, setCameraError] = useState('')
-  const [translation, setTranslation] = useState('')
-  const [history, setHistory] = useState([])
+  const handleLoginSuccess = (userData) => {
+    setUser(userData);
+    setCurrentPage('dashboard');
+  };
 
-  const videoRef = useRef(null)
-  const streamRef = useRef(null)
+  const handleLogout = () => {
+    setUser(null);
+    setCurrentPage('login');
+  };
 
-  // Check FastAPI backend connection
-  useEffect(() => {
-    const checkBackend = async () => {
-      try {
-        const response = await fetch(`${API_URL}/api/health`)
+  const currentUser = user || { name: 'Sayora' };
 
-        if (!response.ok) {
-          throw new Error('Backend request failed')
-        }
+  const pageProps = {
+    user: currentUser,
+    onLogout: handleLogout,
+    onNavigate: setCurrentPage,
+  };
 
-        const data = await response.json()
+  const pageTitles = {
+    dashboard: 'Dashboard',
+    'sign-to-text': 'Sign to Text',
+    'text-to-sign': 'Text to Sign',
+    'voice-to-sign': 'Voice to Sign',
+    learning: 'Learning Center',
+    profile: 'My Profile',
+    settings: 'Settings',
+  };
 
-        setBackendStatus(data.status)
-        setBackendMessage(data.application)
-
-      } catch (error) {
-        console.error('Backend Error:', error)
-        setBackendStatus('Disconnected')
-        setBackendMessage('')
-      }
-    }
-
-    checkBackend()
-  }, [])
-
-  // Start built-in webcam
-  const startCamera = async () => {
-    try {
-      setCameraError('')
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Camera is not supported by this browser.')
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        },
-        audio: false
-      })
-
-      streamRef.current = stream
-      setIsCameraOn(true)
-
-    } catch (error) {
-      console.error('Camera Error:', error)
-
-      if (error.name === 'NotAllowedError') {
-        setCameraError('Camera permission denied. Please allow camera access.')
-      } else if (error.name === 'NotFoundError') {
-        setCameraError('No camera device was found.')
-      } else {
-        setCameraError(error.message || 'Unable to access camera.')
-      }
-
-      setIsCameraOn(false)
-    }
+  if (currentPage === 'login') {
+    return (
+      <LoginPage
+        onNavigate={setCurrentPage}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
   }
 
-  // Display webcam stream after video element appears
-  useEffect(() => {
-    if (isCameraOn && videoRef.current && streamRef.current) {
-      const video = videoRef.current
-
-      video.srcObject = streamRef.current
-
-      video.play().catch(error => {
-        console.error('Video Playback Error:', error)
-        setCameraError('Unable to display camera video.')
-      })
-
-      return () => {
-        video.pause()
-        video.srcObject = null
-      }
-    }
-  }, [isCameraOn])
-
-  // Stop webcam
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop())
-      streamRef.current = null
-    }
-
-    setIsCameraOn(false)
-  }
-
-  // Release camera when leaving the page
-  useEffect(() => {
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop())
-        streamRef.current = null
-      }
-    }
-  }, [])
-
-  // Clear translation text
-  const clearText = () => {
-    setTranslation('')
-  }
-
-  // Toggle voice preference
-  const toggleVoice = () => {
-    setVoiceEnabled(previous => !previous)
+  if (currentPage === 'register') {
+    return <RegisterPage onNavigate={setCurrentPage} />;
   }
 
   return (
-    <div className="app">
-
-      <header className="navbar">
-        <div className="brand">
-          <div className="brand-icon">S</div>
-
-          <div>
-            <h2>ASL<span>Bridge</span></h2>
-            <p>Sign Language Translator</p>
-          </div>
-        </div>
-
-        <div className="status">
-          <span
-            className="status-dot"
-            style={{
-              backgroundColor:
-                backendStatus === 'healthy'
-                  ? '#36B37E'
-                  : backendStatus === 'Disconnected'
-                    ? '#E05260'
-                    : '#E5A93D'
-            }}
+    <>
+      {currentPage === 'login' ? (
+        <LoginPage
+          onNavigate={setCurrentPage}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      ) : currentPage === 'register' ? (
+        <RegisterPage onNavigate={setCurrentPage} />
+      ) : (
+        <div className="min-h-screen flex bg-[#F5F8FA] font-sans">
+          <Sidebar
+            activePage={currentPage}
+            onNavigate={setCurrentPage}
+            onLogout={handleLogout}
           />
 
-          {backendStatus === 'healthy'
-            ? 'Backend Connected'
-            : backendStatus}
+          <div className="flex-1 flex flex-col min-w-0">
+            <Header
+              title={pageTitles[currentPage] || 'SAYORA'}
+              user={currentUser || user || { name: 'Chathuni' }}
+            />
+
+            <main className="p-6 flex-1">
+              {currentPage === 'dashboard' && <DashboardPage {...pageProps} />}
+              {currentPage === 'sign-to-text' && <SignToTextPage {...pageProps} />}
+              {currentPage === 'text-to-sign' && <TextToSignPage {...pageProps} />}
+              {currentPage === 'voice-to-sign' && <VoiceToSignPage {...pageProps} />}
+              {currentPage === 'learning' && <LearningCenterPage {...pageProps} />}
+              {currentPage === 'profile' && <ProfilePage {...pageProps} />}
+              {currentPage === 'settings' && <SettingsPage {...pageProps} />}
+            </main>
+          </div>
         </div>
-      </header>
-
-      <main className="container">
-
-        {/* WELCOME SECTION */}
-        <section className="welcome">
-          <div>
-            <p className="eyebrow">REAL-TIME TRANSLATION</p>
-
-            <h1>
-              Breaking barriers,<br />
-              <span>one sign at a time.</span>
-            </h1>
-
-            <p className="subtitle">
-              Communicate naturally with real-time American Sign Language
-              recognition and English translation.
-            </p>
-          </div>
-
-          <div className="hero-symbol">✦</div>
-        </section>
-
-        {/* MAIN WORKSPACE */}
-        <section className="workspace">
-
-          {/* CAMERA PANEL */}
-          <div className="panel camera-panel">
-
-            <div className="panel-heading">
-              <div>
-                <h3>Live Camera</h3>
-                <p>Camera input and sign detection</p>
-              </div>
-
-              <span className="live-badge">
-                {isCameraOn ? '● LIVE' : '● OFFLINE'}
-              </span>
-            </div>
-
-            <div className="camera-screen">
-
-              {isCameraOn ? (
-                <video
-                  ref={videoRef}
-                  className="camera-video"
-                  autoPlay
-                  playsInline
-                  muted
-                />
-              ) : (
-                <div className="camera-placeholder">
-                  <div className="camera-icon">◉</div>
-
-                  <h3>Camera is not started</h3>
-
-                  <p>
-                    Start your camera to see the live preview.
-                  </p>
-
-                  {cameraError && (
-                    <p className="camera-error">
-                      {cameraError}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="camera-corner top-left"></div>
-              <div className="camera-corner top-right"></div>
-              <div className="camera-corner bottom-left"></div>
-              <div className="camera-corner bottom-right"></div>
-
-            </div>
-
-            <button
-              className={isCameraOn ? 'stop-button' : 'start-button'}
-              onClick={isCameraOn ? stopCamera : startCamera}
-            >
-              {isCameraOn ? '■ Stop Camera' : '▶ Start Camera'}
-            </button>
-
-          </div>
-
-          {/* TRANSLATION PANEL */}
-          <div className="panel translation-panel">
-
-            <div className="panel-heading">
-              <div>
-                <h3>English Translation</h3>
-                <p>Recognized sign language output</p>
-              </div>
-
-              <span className="language-badge">
-                ASL → EN
-              </span>
-            </div>
-
-            <div className="translation-screen">
-
-              {translation || (
-                <div className="empty-translation">
-                  <div className="text-icon">Aa</div>
-
-                  <h3>Waiting for signs...</h3>
-
-                  <p>
-                    Your English translation will appear here.
-                  </p>
-                </div>
-              )}
-
-            </div>
-
-            <div className="translation-actions">
-
-              <button
-                className="voice-button"
-                onClick={toggleVoice}
-              >
-                {voiceEnabled ? '🔊 Voice ON' : '🔇 Voice OFF'}
-              </button>
-
-              <button
-                className="clear-button"
-                onClick={clearText}
-              >
-                Clear Text
-              </button>
-
-            </div>
-
-            <div className="voice-info">
-              <span>●</span>
-              Voice output preference
-
-              <strong>
-                {voiceEnabled ? 'Enabled' : 'Disabled'}
-              </strong>
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* TRANSLATION HISTORY */}
-        <section className="panel history-panel">
-
-          <div className="panel-heading">
-            <div>
-              <h3>Translation History</h3>
-              <p>Your recent translated sentences</p>
-            </div>
-
-            <span className="history-count">
-              {history.length} records
-            </span>
-          </div>
-
-          {history.length === 0 ? (
-            <div className="history-empty">
-              No translation history yet. Start signing to begin.
-            </div>
-          ) : (
-            history.map((item, index) => (
-              <div className="history-item" key={index}>
-                {item}
-              </div>
-            ))
-          )}
-
-        </section>
-
-        {/* FOOTER */}
-        <footer>
-          <p>ASLBridge · Real-Time Sign Language Translation</p>
-          <p>AI-powered communication platform</p>
-        </footer>
-
-      </main>
-    </div>
-  )
+      )}
+    </>
+  );
 }
 
-export default App
+export default App;
