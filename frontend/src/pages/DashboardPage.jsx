@@ -1,5 +1,6 @@
 import React from 'react';
 import { Camera, Type, Mic, BookOpen, ArrowRight } from 'lucide-react';
+//  hi
 
 export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate}) {
   const quickActions = [
