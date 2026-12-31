@@ -35,3 +35,6 @@ def health_check():
         "application": "ASLBridge",
         "backend": "FastAPI"
     }
+
+from learning_routes import router as learning_router
+app.include_router(learning_router)
