@@ -57,30 +57,41 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F5F8FA] font-sans">
-      <Sidebar
-        activePage={currentPage}
-        onNavigate={setCurrentPage}
-        onLogout={handleLogout}
-      />
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header
-          title={pageTitles[currentPage] || 'SAYORA'}
-          user={currentUser}
+    <>
+      {currentPage === 'login' ? (
+        <LoginPage
+          onNavigate={setCurrentPage}
+          onLoginSuccess={handleLoginSuccess}
         />
+      ) : currentPage === 'register' ? (
+        <RegisterPage onNavigate={setCurrentPage} />
+      ) : (
+        <div className="min-h-screen flex bg-[#F5F8FA] font-sans">
+          <Sidebar
+            activePage={currentPage}
+            onNavigate={setCurrentPage}
+            onLogout={handleLogout}
+          />
 
-        <main className="p-6 flex-1">
-          {currentPage === 'dashboard' && <DashboardPage {...pageProps} />}
-          {currentPage === 'sign-to-text' && <SignToTextPage {...pageProps} />}
-          {currentPage === 'text-to-sign' && <TextToSignPage {...pageProps} />}
-          {currentPage === 'voice-to-sign' && <VoiceToSignPage {...pageProps} />}
-          {currentPage === 'learning' && <LearningCenterPage {...pageProps} />}
-          {currentPage === 'profile' && <ProfilePage {...pageProps} />}
-          {currentPage === 'settings' && <SettingsPage {...pageProps} />}
-        </main>
-      </div>
-    </div>
+          <div className="flex-1 flex flex-col min-w-0">
+            <Header
+              title={pageTitles[currentPage] || 'SAYORA'}
+              user={currentUser || user || { name: 'Chathuni' }}
+            />
+
+            <main className="p-6 flex-1">
+              {currentPage === 'dashboard' && <DashboardPage {...pageProps} />}
+              {currentPage === 'sign-to-text' && <SignToTextPage {...pageProps} />}
+              {currentPage === 'text-to-sign' && <TextToSignPage {...pageProps} />}
+              {currentPage === 'voice-to-sign' && <VoiceToSignPage {...pageProps} />}
+              {currentPage === 'learning' && <LearningCenterPage {...pageProps} />}
+              {currentPage === 'profile' && <ProfilePage {...pageProps} />}
+              {currentPage === 'settings' && <SettingsPage {...pageProps} />}
+            </main>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Camera, Type, Mic, BookOpen, ArrowRight } from 'lucide-react';
 
-export default function DashboardPage({ user = { name: 'Sayora' }, onNavigate }) {
+export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate}) {
   const quickActions = [
     {
       title: 'Sign to Text',
@@ -30,6 +30,7 @@ export default function DashboardPage({ user = { name: 'Sayora' }, onNavigate })
       btnText: 'Start Learning',
       icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
       page: 'learning'
+      onClick: () => onNavigate && onNavigate('learning') // Learning Center link
     }
   ];
 
