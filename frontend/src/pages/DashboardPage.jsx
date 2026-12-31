@@ -3,7 +3,7 @@ import { Camera, Type, Mic, BookOpen, ArrowRight } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 
-export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate }) {
+export default function DashboardPage({ user = { name: 'Sayora' }, onLogout, onNavigate }) {
   const quickActions = [
     {
       title: 'Sign to Text',
