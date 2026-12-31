@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import LearningCenter from './pages/LearningCenter'
@@ -8,126 +9,29 @@ function App() {
   const [activePage, setActivePage] = useState('translator')
   const [backendStatus, setBackendStatus] = useState('Checking...')
   const [backendMessage, setBackendMessage] = useState('')
+=======
+import React, { useState } from 'react';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
 
-  const [voiceEnabled, setVoiceEnabled] = useState(true)
-  const [isCameraOn, setIsCameraOn] = useState(false)
-  const [cameraError, setCameraError] = useState('')
-  const [translation, setTranslation] = useState('')
-  const [history, setHistory] = useState([])
+function App() {
+  const [currentPage, setCurrentPage] = useState('login');
+  const [user, setUser] = useState(null);
+>>>>>>> origin/main
 
-  const videoRef = useRef(null)
-  const streamRef = useRef(null)
+  const handleLoginSuccess = (userData) => {
+    setUser(userData);
+    setCurrentPage('dashboard');
+  };
 
-  // Check FastAPI backend connection
-  useEffect(() => {
-    const checkBackend = async () => {
-      try {
-        const response = await fetch(`${API_URL}/api/health`)
-
-        if (!response.ok) {
-          throw new Error('Backend request failed')
-        }
-
-        const data = await response.json()
-
-        setBackendStatus(data.status)
-        setBackendMessage(data.application)
-
-      } catch (error) {
-        console.error('Backend Error:', error)
-        setBackendStatus('Disconnected')
-        setBackendMessage('')
-      }
-    }
-
-    checkBackend()
-  }, [])
-
-  // Start built-in webcam
-  const startCamera = async () => {
-    try {
-      setCameraError('')
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Camera is not supported by this browser.')
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        },
-        audio: false
-      })
-
-      streamRef.current = stream
-      setIsCameraOn(true)
-
-    } catch (error) {
-      console.error('Camera Error:', error)
-
-      if (error.name === 'NotAllowedError') {
-        setCameraError('Camera permission denied. Please allow camera access.')
-      } else if (error.name === 'NotFoundError') {
-        setCameraError('No camera device was found.')
-      } else {
-        setCameraError(error.message || 'Unable to access camera.')
-      }
-
-      setIsCameraOn(false)
-    }
-  }
-
-  // Display webcam stream after video element appears
-  useEffect(() => {
-    if (isCameraOn && videoRef.current && streamRef.current) {
-      const video = videoRef.current
-
-      video.srcObject = streamRef.current
-
-      video.play().catch(error => {
-        console.error('Video Playback Error:', error)
-        setCameraError('Unable to display camera video.')
-      })
-
-      return () => {
-        video.pause()
-        video.srcObject = null
-      }
-    }
-  }, [isCameraOn])
-
-  // Stop webcam
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop())
-      streamRef.current = null
-    }
-
-    setIsCameraOn(false)
-  }
-
-  // Release camera when leaving the page
-  useEffect(() => {
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop())
-        streamRef.current = null
-      }
-    }
-  }, [])
-
-  // Clear translation text
-  const clearText = () => {
-    setTranslation('')
-  }
-
-  // Toggle voice preference
-  const toggleVoice = () => {
-    setVoiceEnabled(previous => !previous)
-  }
+  const handleLogout = () => {
+    setUser(null);
+    setCurrentPage('login');
+  };
 
   return (
+<<<<<<< HEAD
     <div className="app">
 
       <header className="navbar">
@@ -378,3 +282,23 @@ function App() {
 }
 
 export default App
+=======
+    <>
+      {currentPage === 'login' && (
+        <LoginPage
+          onNavigate={setCurrentPage}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      )}
+      {currentPage === 'register' && (
+        <RegisterPage onNavigate={setCurrentPage} />
+      )}
+      {currentPage === 'dashboard' && (
+        <DashboardPage user={user || { name: 'Chathuni' }} onLogout={handleLogout} />
+      )}
+    </>
+  );
+}
+
+export default App;
+>>>>>>> origin/main
