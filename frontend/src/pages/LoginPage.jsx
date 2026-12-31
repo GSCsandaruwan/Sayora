@@ -8,7 +8,7 @@ export default function LoginPage({ onNavigate, onLoginSuccess }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     // TODO: FastAPI backend /login endpoint එකට connect කරන්න
-    onLoginSuccess({ name: 'Chathuni', email });
+    onLoginSuccess({ name: 'Sayora', email });
   };
 
   return (
