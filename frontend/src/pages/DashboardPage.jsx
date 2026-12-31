@@ -29,7 +29,7 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, o
       desc: 'Practice Sri Lankan Sign Language gestures & SLSL dictionary.',
       btnText: 'Start Learning',
       icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
-      page: 'learning'
+      page: 'learning',
       onClick: () => onNavigate && onNavigate('learning') // Learning Center link
     }
   ];
