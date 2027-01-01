@@ -1,7 +1,9 @@
-﻿import React, { useState } from 'react';
-import { Globe, Bell, Camera, Lock, Check, Save } from 'lucide-react';
+﻿import React, { useEffect, useState } from 'react';
+import { Globe, Bell, Camera, Lock, Check, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-export default function SettingsPage() {
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+export default function SettingsPage({ user = { email: 'chathunithennakoon1008@gmail.com' } }) {
   const [settings, setSettings] = useState({
     outputLanguage: 'English',
     signStandard: 'SLSL (Sri Lankan Sign Language)',
@@ -18,33 +20,144 @@ export default function SettingsPage() {
     confirmPass: '',
   });
 
-  const [savedBanner, setSavedBanner] = useState(false);
+  const [savedBanner, setSavedBanner] = useState('');
+  const [error, setError] = useState('');
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [updatingPass, setUpdatingPass] = useState(false);
+
+  const userEmail = user?.email || 'chathunithennakoon1008@gmail.com';
+
+  // Load saved settings from FastAPI + MySQL
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/settings/${encodeURIComponent(userEmail)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.settings) {
+          setSettings({
+            outputLanguage: data.settings.outputLanguage || 'English',
+            signStandard: data.settings.signStandard || 'SLSL (Sri Lankan Sign Language)',
+            autoStartCamera: Boolean(data.settings.autoStartCamera),
+            highContrastText: Boolean(data.settings.highContrastText),
+            soundEffects: Boolean(data.settings.soundEffects),
+            notifications: Boolean(data.settings.notifications),
+            saveHistory: Boolean(data.settings.saveHistory),
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+      }
+    };
+    fetchSettings();
+  }, [userEmail]);
 
   const toggle = (key) => {
     setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleSaveSettings = () => {
-    setSavedBanner(true);
-    setTimeout(() => setSavedBanner(false), 3000);
+  const showSuccess = (msg) => {
+    setError('');
+    setSavedBanner(msg);
+    setTimeout(() => setSavedBanner(''), 3000);
   };
 
-  const handlePasswordChange = (e) => {
+  const handleSaveSettings = async () => {
+    setError('');
+    setSavingSettings(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings/${encodeURIComponent(userEmail)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settings),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.detail || 'Failed to save settings.');
+        return;
+      }
+
+      showSuccess('Settings saved successfully!');
+    } catch (err) {
+      setError('Cannot connect to the server. Make sure FastAPI backend and MySQL are running.');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  // Password strength checklist matching FastAPI backend
+  const passwordChecks = [
+    { label: 'At least 8 characters', valid: passwords.newPass.length >= 8 },
+    { label: 'One uppercase letter (A-Z)', valid: /[A-Z]/.test(passwords.newPass) },
+    { label: 'One lowercase letter (a-z)', valid: /[a-z]/.test(passwords.newPass) },
+    { label: 'One number (0-9)', valid: /\d/.test(passwords.newPass) },
+    {
+      label: 'One special character (!@#$%^&*)',
+      valid: /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(passwords.newPass),
+    },
+  ];
+  const isNewPassStrong = passwordChecks.every((rule) => rule.valid);
+
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
-    if (passwords.newPass !== passwords.confirmPass) {
-      alert('New passwords do not match!');
+    setError('');
+    setSavedBanner('');
+
+    if (!isNewPassStrong) {
+      setError('New password must meet all security requirements.');
       return;
     }
-    setPasswords({ current: '', newPass: '', confirmPass: '' });
-    setSavedBanner(true);
-    setTimeout(() => setSavedBanner(false), 3000);
+
+    if (passwords.newPass !== passwords.confirmPass) {
+      setError('New passwords do not match!');
+      return;
+    }
+
+    setUpdatingPass(true);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/settings/${encodeURIComponent(userEmail)}/password`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(passwords),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.detail || 'Failed to update password.');
+        return;
+      }
+
+      setPasswords({ current: '', newPass: '', confirmPass: '' });
+      showSuccess('Password updated successfully!');
+    } catch (err) {
+      setError('Cannot connect to the server. Make sure FastAPI backend and MySQL are running.');
+    } finally {
+      setUpdatingPass(false);
+    }
   };
 
   return (
     <div className="space-y-6 w-full">
       {savedBanner && (
         <div className="bg-green-50 border border-green-200 text-[#16A34A] px-4 py-3 rounded-[8px] text-[14px] font-medium flex items-center gap-2">
-          <Check className="w-4 h-4" /> Settings saved successfully!
+          <Check className="w-4 h-4 shrink-0" /> {savedBanner}
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-[8px] text-[14px] font-medium flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -166,9 +279,10 @@ export default function SettingsPage() {
       <div className="flex justify-end">
         <button
           onClick={handleSaveSettings}
-          className="h-[42px] px-5 bg-[#0F766E] hover:bg-[#0d655e] text-white text-[14px] font-medium rounded-[8px] flex items-center gap-2 transition cursor-pointer"
+          disabled={savingSettings}
+          className="h-[42px] px-5 bg-[#0F766E] hover:bg-[#0d655e] disabled:opacity-60 text-white text-[14px] font-medium rounded-[8px] flex items-center gap-2 transition cursor-pointer"
         >
-          <Save className="w-4 h-4" /> Save Preferences
+          <Save className="w-4 h-4" /> {savingSettings ? 'Saving...' : 'Save Preferences'}
         </button>
       </div>
 
@@ -184,7 +298,10 @@ export default function SettingsPage() {
             required
             placeholder="Current password"
             value={passwords.current}
-            onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+            onChange={(e) => {
+              setPasswords({ ...passwords, current: e.target.value });
+              if (error) setError('');
+            }}
             className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
           />
           <input
@@ -192,7 +309,10 @@ export default function SettingsPage() {
             required
             placeholder="New password"
             value={passwords.newPass}
-            onChange={(e) => setPasswords({ ...passwords, newPass: e.target.value })}
+            onChange={(e) => {
+              setPasswords({ ...passwords, newPass: e.target.value });
+              if (error) setError('');
+            }}
             className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
           />
           <input
@@ -200,15 +320,40 @@ export default function SettingsPage() {
             required
             placeholder="Confirm new password"
             value={passwords.confirmPass}
-            onChange={(e) => setPasswords({ ...passwords, confirmPass: e.target.value })}
+            onChange={(e) => {
+              setPasswords({ ...passwords, confirmPass: e.target.value });
+              if (error) setError('');
+            }}
             className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
           />
         </div>
+
+        {passwords.newPass && (
+          <div className="mt-3 p-3 bg-[#F5F8FA] border border-[#E2E8F0] rounded-[8px] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {passwordChecks.map((rule, idx) => (
+              <div
+                key={idx}
+                className={`flex items-center gap-1.5 text-[12px] ${
+                  rule.valid ? 'text-[#16A34A]' : 'text-[#64748B]'
+                }`}
+              >
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    rule.valid ? 'text-[#16A34A]' : 'text-[#CBD5E1]'
+                  }`}
+                />
+                <span>{rule.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <button
           type="submit"
-          className="mt-4 h-[40px] px-5 bg-[#142D4E] hover:bg-[#1e3a5f] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
+          disabled={updatingPass}
+          className="mt-4 h-[40px] px-5 bg-[#142D4E] hover:bg-[#1e3a5f] disabled:opacity-60 text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
         >
-          Update Password
+          {updatingPass ? 'Updating...' : 'Update Password'}
         </button>
       </form>
     </div>

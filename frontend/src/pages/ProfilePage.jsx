@@ -1,27 +1,96 @@
-﻿import React, { useState } from 'react';
-import { User, Mail, Shield, Calendar, Edit3, Check, X, Award } from 'lucide-react';
+﻿import React, { useEffect, useState } from 'react';
+import { User, Mail, Shield, Calendar, Edit3, Check, X, Award, AlertCircle } from 'lucide-react';
 
-export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@example.com' } }) {
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunithennakoon1008@gmail.com' } }) {
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
     name: user.name || 'Sayora',
-    email: user.email || 'sayora@example.com',
-    role: 'SLSL Learner & User',
-    phone: '+94 77 123 4567',
-    bio: 'Using SAYORA to bridge Sri Lankan Sign Language communication in real time.',
+    email: user.email || 'chathunithennakoon1008@gmail.com',
+    role: user.role || 'SLSL Learner & User',
+    phone: user.phone || '',
+    bio: user.bio || 'Using SAYORA to bridge Sri Lankan Sign Language communication in real time.',
+    member_since: user.member_since || 'December 2026',
   });
   const [draft, setDraft] = useState(profile);
   const [savedMsg, setSavedMsg] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSave = () => {
-    setProfile(draft);
-    setIsEditing(false);
-    setSavedMsg(true);
-    setTimeout(() => setSavedMsg(false), 3000);
+  // Load latest profile from FastAPI + MySQL
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user?.email) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/profile/${encodeURIComponent(user.email)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user) {
+          setProfile(data.user);
+          setDraft(data.user);
+        }
+      } catch (err) {
+        console.error('Failed to load profile:', err);
+      }
+    };
+    fetchProfile();
+  }, [user?.email]);
+
+  const handleSave = async () => {
+    setError('');
+    setSavedMsg(false);
+
+    // Quick frontend validation before calling backend
+    if (draft.name.trim().length < 2) {
+      setError('Full name must be at least 2 characters.');
+      return;
+    }
+
+    const cleanedPhone = (draft.phone || '').replace(/\s|-/g, '');
+    if (cleanedPhone && !/^\d{10}$/.test(cleanedPhone)) {
+      setError('Phone number must contain exactly 10 digits (e.g., 0771234567).');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/profile/${encodeURIComponent(profile.email)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: draft.name.trim(),
+          email: draft.email.trim(),
+          phone: cleanedPhone,
+          bio: draft.bio || '',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.detail || 'Failed to update profile.');
+        setLoading(false);
+        return;
+      }
+
+      setProfile(data.user);
+      setDraft(data.user);
+      setIsEditing(false);
+      setSavedMsg(true);
+      setTimeout(() => setSavedMsg(false), 3000);
+    } catch (err) {
+      setError('Cannot connect to the server. Make sure FastAPI backend and MySQL are running.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCancel = () => {
     setDraft(profile);
+    setError('');
     setIsEditing(false);
   };
 
@@ -37,6 +106,13 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
       {savedMsg && (
         <div className="bg-green-50 border border-green-200 text-[#16A34A] px-4 py-3 rounded-[8px] text-[14px] font-medium flex items-center gap-2">
           <Check className="w-4 h-4" /> Profile updated successfully!
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-[8px] text-[14px] font-medium flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -57,7 +133,11 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
 
         {!isEditing ? (
           <button
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setDraft(profile);
+              setError('');
+              setIsEditing(true);
+            }}
             className="h-[40px] px-4 bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] flex items-center gap-2 transition cursor-pointer"
           >
             <Edit3 className="w-4 h-4" /> Edit Profile
@@ -66,15 +146,17 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
           <div className="flex items-center gap-2">
             <button
               onClick={handleCancel}
-              className="h-[40px] px-4 bg-white border border-[#E2E8F0] hover:bg-[#F5F8FA] text-[#1E293B] text-[13px] font-medium rounded-[8px] flex items-center gap-1.5 transition cursor-pointer"
+              disabled={loading}
+              className="h-[40px] px-4 bg-white border border-[#E2E8F0] hover:bg-[#F5F8FA] text-[#1E293B] text-[13px] font-medium rounded-[8px] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
             >
               <X className="w-4 h-4" /> Cancel
             </button>
             <button
               onClick={handleSave}
-              className="h-[40px] px-4 bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] flex items-center gap-1.5 transition cursor-pointer"
+              disabled={loading}
+              className="h-[40px] px-4 bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
             >
-              <Check className="w-4 h-4" /> Save Changes
+              <Check className="w-4 h-4" /> {loading ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         )}
@@ -100,7 +182,10 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
               <input
                 type="text"
                 value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                onChange={(e) => {
+                  setDraft({ ...draft, name: e.target.value });
+                  if (error) setError('');
+                }}
                 className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
               />
             ) : (
@@ -116,7 +201,10 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
               <input
                 type="email"
                 value={draft.email}
-                onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+                onChange={(e) => {
+                  setDraft({ ...draft, email: e.target.value });
+                  if (error) setError('');
+                }}
                 className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
               />
             ) : (
@@ -127,17 +215,25 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
           </div>
 
           <div>
-            <label className="block text-[13px] font-medium text-[#64748B] mb-1.5">Phone Number</label>
+            <label className="block text-[13px] font-medium text-[#64748B] mb-1.5">
+              Phone Number (10 digits)
+            </label>
             {isEditing ? (
               <input
                 type="text"
+                maxLength={10}
+                placeholder="0771234567"
                 value={draft.phone}
-                onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/\D/g, '');
+                  setDraft({ ...draft, phone: digitsOnly });
+                  if (error) setError('');
+                }}
                 className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
               />
             ) : (
               <div className="flex items-center gap-2 text-[14px] text-[#1E293B] h-[42px] px-3 bg-[#F5F8FA] rounded-[8px]">
-                <Shield className="w-4 h-4 text-[#64748B]" /> {profile.phone}
+                <Shield className="w-4 h-4 text-[#64748B]" /> {profile.phone || 'Not added'}
               </div>
             )}
           </div>
@@ -145,7 +241,7 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'sayora@ex
           <div>
             <label className="block text-[13px] font-medium text-[#64748B] mb-1.5">Member Since</label>
             <div className="flex items-center gap-2 text-[14px] text-[#1E293B] h-[42px] px-3 bg-[#F5F8FA] rounded-[8px]">
-              <Calendar className="w-4 h-4 text-[#64748B]" /> December 2026
+              <Calendar className="w-4 h-4 text-[#64748B]" /> {profile.member_since || 'December 2026'}
             </div>
           </div>
 
