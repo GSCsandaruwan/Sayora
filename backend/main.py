@@ -1,5 +1,3 @@
-
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -37,4 +35,7 @@ def health_check():
     }
 
 from learning_routes import router as learning_router
+from routers.voice_to_sign import router as voice_to_sign_router
+
 app.include_router(learning_router)
+app.include_router(voice_to_sign_router)
