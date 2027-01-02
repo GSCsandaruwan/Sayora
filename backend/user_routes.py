@@ -153,9 +153,9 @@ def public_user(user: dict) -> dict:
 
 
 RECENT_TRANSLATIONS: List[dict] = [
-    {"id": 1, "sign": "Ayubowan", "text": "Hello / Welcome", "time": "2 mins ago", "confidence": 99.1},
-    {"id": 2, "sign": "Sthuthi", "text": "Thank you", "time": "15 mins ago", "confidence": 98.4},
-    {"id": 3, "sign": "Kohomada", "text": "How are you?", "time": "1 hour ago", "confidence": 97.8},
+    {"id": 1, "sign": "Sign to Text", "text": "Hello / Welcome", "time": "2 mins ago", "confidence": 99.1},
+    {"id": 2, "sign": "Text to Sign", "text": "Thank you", "time": "15 mins ago", "confidence": 98.4},
+    {"id": 3, "sign": "Voice to Sign", "text": "How are you?", "time": "1 hour ago", "confidence": 97.8},
 ]
 
 
@@ -344,55 +344,4 @@ def change_password(email: str, payload: PasswordChangeRequest):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     try:
-        cursor.execute("SELECT * FROM users WHERE email = %s", (key,))
-        user = cursor.fetchone()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found.")
-
-        if user["password_hash"] != hash_password(payload.current):
-            raise HTTPException(status_code=400, detail="Current password is incorrect.")
-
-        if payload.newPass == payload.current:
-            raise HTTPException(status_code=400, detail="New password must be different from your current password.")
-
-        validate_password_strength(payload.newPass)
-
-        if payload.newPass != payload.confirmPass:
-            raise HTTPException(status_code=400, detail="New passwords do not match.")
-
-        cursor.execute(
-            "UPDATE users SET password_hash = %s WHERE email = %s",
-            (hash_password(payload.newPass), key),
-        )
-        conn.commit()
-        return {"message": "Password updated successfully"}
-    finally:
-        cursor.close()
-        conn.close()
-
-
-# ---------- 4. DASHBOARD ----------
-@router.get("/dashboard/{email}")
-def get_dashboard(email: str):
-    key = email.strip().lower()
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    try:
-        cursor.execute("SELECT * FROM users WHERE email = %s", (key,))
-        user = cursor.fetchone()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found.")
-
-        return {
-            "user": public_user(user),
-            "stats": {
-                "total_translations": 1428,
-                "accuracy_rate": "98.4%",
-                "lessons_completed": 12,
-                "current_streak": "5 Days",
-            },
-            "recent_translations": RECENT_TRANSLATIONS,
-        }
-    finally:
-        cursor.close()
-        conn.close()
+        cursor.execute("SELECT * FROM users

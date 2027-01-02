@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   Camera,
@@ -9,6 +8,44 @@ import {
 } from 'lucide-react';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+// Convert/remove any Singlish words coming from backend into English-only text
+const SINGLISH_MAP = {
+  ayubowan: 'Hello / Welcome',
+  stuthi: 'Thank you',
+  sthuthi: 'Thank you',
+  istuthi: 'Thank you',
+  kohomada: 'How are you?',
+};
+
+function getEnglishText(item) {
+  const rawText = (item.text || item.translation || '').trim();
+  const rawSign = (item.sign || '').trim();
+
+  if (rawText) {
+    return rawText;
+  }
+
+  const mapped = SINGLISH_MAP[rawSign.toLowerCase()];
+  if (mapped) {
+    return mapped;
+  }
+
+  return rawSign || 'Translation activity';
+}
+
+function getEnglishLabel(item) {
+  const rawSign = (item.sign || '').trim();
+  if (!rawSign) {
+    return item.mode || 'Translation';
+  }
+
+  if (SINGLISH_MAP[rawSign.toLowerCase()]) {
+    return item.mode || 'SLSL Gesture';
+  }
+
+  return rawSign;
+}
 
 export default function DashboardPage({
   user = { name: 'User' },
@@ -257,11 +294,11 @@ export default function DashboardPage({
                 <div className="flex items-center gap-3">
 
                   <span className="font-medium text-[#142D4E]">
-                    {item.sign || item.mode || 'Translation'}
+                    {getEnglishLabel(item)}
                   </span>
 
                   <span className="text-[#1E293B]">
-                    {item.text || item.translation || 'Translation activity'}
+                    {getEnglishText(item)}
                   </span>
 
                 </div>

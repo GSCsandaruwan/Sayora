@@ -1,6 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
 import {
-  Globe,
   Bell,
   Camera,
   Lock,
@@ -178,44 +177,6 @@ export default function SettingsPage({ user = { email: 'chathunithennakoon1008@g
           <span>{error}</span>
         </div>
       )}
-
-      {/* Language & Translation Preferences */}
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Globe className="w-5 h-5 text-[#14B8A6]" />
-          <h3 className="text-[16px] font-semibold text-[#142D4E]">Language & Translation</h3>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-[13px] font-medium text-[#64748B] mb-1.5">
-              Output Text Language
-            </label>
-            <select
-              value={settings.outputLanguage}
-              onChange={(e) => setSettings({ ...settings, outputLanguage: e.target.value })}
-              className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] bg-white border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
-            >
-              <option value="English">English</option>
-              <option value="Sinhala">සිංහල (Sinhala)</option>
-              <option value="Tamil">தமிழ் (Tamil)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[13px] font-medium text-[#64748B] mb-1.5">
-              Sign Language Standard
-            </label>
-            <select
-              value={settings.signStandard}
-              onChange={(e) => setSettings({ ...settings, signStandard: e.target.value })}
-              className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] bg-white border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
-            >
-              <option value="SLSL (Sri Lankan Sign Language)">SLSL (Sri Lankan Sign Language)</option>
-              <option value="ASL (American Sign Language)">ASL (American Sign Language)</option>
-            </select>
-          </div>
-        </div>
-      </div>
 
       {/* Camera, Audio & Accessibility */}
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6">
