@@ -1,28 +1,66 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Camera, Type, Mic, BookOpen, ArrowRight } from 'lucide-react';
 
-export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, onNavigate}) {
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+export default function DashboardPage({
+  user = { name: 'Sayora', email: 'chathunithennakoon1008@gmail.com' },
+  onLogout,
+  onNavigate,
+}) {
+  const [profile, setProfile] = useState(user);
+  const [stats, setStats] = useState({
+    total_translations: 1428,
+    accuracy_rate: '98.4%',
+    lessons_completed: 12,
+    current_streak: '5 Days',
+  });
+  const [recentActivities, setRecentActivities] = useState([
+    { id: 1, sign: 'Ayubowan', text: 'Hello / Welcome', time: '2 mins ago', confidence: 99.1 },
+    { id: 2, sign: 'Sthuthi', text: 'Thank you', time: '15 mins ago', confidence: 98.4 },
+    { id: 3, sign: 'Kohomada', text: 'How are you?', time: '1 hour ago', confidence: 97.8 },
+  ]);
+
+  const userEmail = user?.email || 'chathunithennakoon1008@gmail.com';
+
+  // Load dashboard data from FastAPI + MySQL
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/dashboard/${encodeURIComponent(userEmail)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user) setProfile(data.user);
+        if (data.stats) setStats(data.stats);
+        if (data.recent_translations) setRecentActivities(data.recent_translations);
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+      }
+    };
+    fetchDashboard();
+  }, [userEmail]);
+
   const quickActions = [
     {
       title: 'Sign to Text',
       desc: 'Translate live SLSL gestures via camera into English text.',
       btnText: 'Launch Camera',
       icon: <Camera className="w-6 h-6 text-[#14B8A6]" />,
-      page: 'sign-to-text'
+      page: 'sign-to-text',
     },
     {
       title: 'Text to Sign',
       desc: 'Convert typed English words into sign language animation.',
       btnText: 'Translate Text',
       icon: <Type className="w-6 h-6 text-[#14B8A6]" />,
-      page: 'text-to-sign'
+      page: 'text-to-sign',
     },
     {
       title: 'Voice to Sign',
       desc: 'Speak in real-time to generate sign language movements.',
       btnText: 'Open Voice Mode',
       icon: <Mic className="w-6 h-6 text-[#14B8A6]" />,
-      page: 'voice-to-sign'
+      page: 'voice-to-sign',
     },
     {
       title: 'Learning Center',
@@ -30,14 +68,7 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, o
       btnText: 'Start Learning',
       icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
       page: 'learning',
-      onClick: () => onNavigate && onNavigate('learning') // Learning Center link
-    }
-  ];
-
-  const recentActivities = [
-    { mode: 'Sign to Text', text: 'Hello → Greeting Sign', time: 'Today, 10:14 AM', status: '98% Confirmed' },
-    { mode: 'Text to Sign', text: 'How are you? → SLSL Animation', time: 'Yesterday, 4:32 PM', status: 'Completed' },
-    { mode: 'Voice to Sign', text: 'Thank you → SLSL Animation', time: 'Yesterday, 2:15 PM', status: 'Completed' }
+    },
   ];
 
   return (
@@ -45,13 +76,13 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, o
       {/* Welcome Card */}
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
         <h3 className="text-[22px] font-bold text-[#142D4E]">
-          Welcome back, {user.name}! 👋
+          Welcome back, {profile?.name || 'User'}! 👋
         </h3>
         <p className="text-[14px] text-[#64748B] mt-1">
           AI-Powered Sri Lankan Sign Language (SLSL) Communication Platform — bridge the gap instantly.
         </p>
         <div className="inline-block mt-3 px-3 py-1 bg-[#F5F8FA] border border-[#E2E8F0] rounded-full text-[12px] font-medium text-[#1E293B]">
-          Total Translations: 1,428 • Accuracy Rate: 98.4%
+          Total Translations: {stats.total_translations.toLocaleString()} • Accuracy Rate: {stats.accuracy_rate}
         </div>
       </div>
 
@@ -81,21 +112,24 @@ export default function DashboardPage({ user = { name: 'Chathuni' }, onLogout, o
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
         <div className="flex items-center justify-between mb-4">
           <h4 className="text-[16px] font-semibold text-[#142D4E]">Recent Translation Activities</h4>
-          <button className="text-[13px] text-[#0F766E] font-medium flex items-center gap-1 hover:underline cursor-pointer">
+          <button
+            onClick={() => onNavigate && onNavigate('history')}
+            className="text-[13px] text-[#0F766E] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+          >
             View All <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
         <div className="divide-y divide-[#E2E8F0]">
-          {recentActivities.map((item, idx) => (
-            <div key={idx} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]">
+          {recentActivities.map((item) => (
+            <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]">
               <div className="flex items-center gap-3">
-                <span className="font-medium text-[#142D4E] w-28">{item.mode}</span>
+                <span className="font-medium text-[#142D4E] w-28">{item.sign}</span>
                 <span className="text-[#1E293B]">{item.text}</span>
               </div>
               <div className="flex items-center gap-4">
                 <span className="text-[12px] text-[#64748B]">{item.time}</span>
                 <span className="px-2.5 py-0.5 bg-green-50 text-[#16A34A] border border-green-200 rounded-full text-[12px] font-medium">
-                  {item.status}
+                  {item.confidence}% Confirmed
                 </span>
               </div>
             </div>
