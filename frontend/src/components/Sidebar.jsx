@@ -8,11 +8,11 @@ import {
   User,
   Settings,
   LogOut,
-  // [ADDED] Close (X) icon for closing the sidebar on mobile screens
   X,
+  // [ADDED] History icon for the Translation History navigation link
+  History,
 } from 'lucide-react';
 
-// [CHANGED] Added isOpen and onClose props to control mobile drawer state
 export default function Sidebar({
   activePage = 'dashboard',
   onNavigate,
@@ -29,7 +29,7 @@ export default function Sidebar({
 
   return (
     <>
-      {/* [ADDED] Dark overlay backdrop behind the drawer on mobile when open */}
+      {/* Dark overlay backdrop behind the drawer on mobile when open */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -38,22 +38,21 @@ export default function Sidebar({
         />
       )}
 
-      {/* [CHANGED] Responsive drawer: fixed slide-in below lg (mobile/tablet), sticky visible at lg+ (desktop) */}
+      {/* Responsive drawer: fixed slide-in below lg (mobile/tablet), sticky visible at lg+ (desktop) */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#142D4E] text-white flex flex-col justify-between h-screen transform transition-transform duration-300 ease-in-out shrink-0 lg:sticky lg:top-0 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* [CHANGED] Added overflow-y-auto so navigation scrolls properly on short mobile screens */}
+        {/* Scrollable navigation area */}
         <div className="overflow-y-auto">
           {/* Logo */}
-          {/* [CHANGED] Added flex justify-between to place mobile close button beside the logo */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div>
               <h1 className="text-[22px] font-bold tracking-wide">SAYORA</h1>
               <p className="text-[11px] text-slate-400">SLSL Bridge Platform</p>
             </div>
-            {/* [ADDED] Close button visible only on mobile/tablet (below lg) */}
+            {/* Close button visible only on mobile/tablet (below lg) */}
             <button
               type="button"
               onClick={onClose}
@@ -97,6 +96,13 @@ export default function Sidebar({
                   className={`w-full ${navItemClass('voice-to-sign')}`}
                 >
                   <Mic className="w-4 h-4" /> Voice to Sign
+                </button>
+                {/* [ADDED] Translation History navigation button */}
+                <button
+                  onClick={() => onNavigate && onNavigate('history')}
+                  className={`w-full ${navItemClass('history')}`}
+                >
+                  <History className="w-4 h-4" /> History
                 </button>
               </div>
             </div>
