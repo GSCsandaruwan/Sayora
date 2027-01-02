@@ -1,11 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bell, CheckCircle2, Info } from 'lucide-react';
+// [CHANGED] Added Menu icon for mobile sidebar toggle
+import { Bell, CheckCircle2, Info, Menu } from 'lucide-react';
 
-export default function Header({ title = 'Dashboard', user, onNavigate }) {
+// [CHANGED] Added onMenuClick prop to open the sidebar on mobile
+export default function Header({ title = 'Dashboard', user, onNavigate, onMenuClick }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Sample notifications (පස්සේ backend එකෙන් load කරන්නත් පුළුවන්)
+  // [CHANGED] Converted comment to English
+  // Sample notifications (can be loaded from backend later)
   const [notifications, setNotifications] = useState([
     {
       id: 1,
@@ -27,7 +30,8 @@ export default function Header({ title = 'Dashboard', user, onNavigate }) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // Dropdown එකෙන් පිට click කළාම close වෙන්න
+  // [CHANGED] Converted comment to English
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -54,13 +58,28 @@ export default function Header({ title = 'Dashboard', user, onNavigate }) {
   return (
     <header
       style={{ backgroundColor: '#FFFFFF' }}
-      className="h-[68px] bg-white border-b border-[#E2E8F0] px-6 flex items-center justify-between sticky top-0 z-30"
+      // [CHANGED] Adjusted horizontal padding for mobile (px-4 md:px-6)
+      className="h-[68px] bg-white border-b border-[#E2E8F0] px-4 md:px-6 flex items-center justify-between sticky top-0 z-30"
     >
-      {/* Page Title */}
-      <h2 className="text-[20px] font-semibold text-[#142D4E]">{title}</h2>
+      {/* [CHANGED] Wrapped menu button and title in a flex container */}
+      <div className="flex items-center gap-3 min-w-0">
+        {/* [ADDED] Hamburger menu button (visible only on mobile/tablet below lg) */}
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="lg:hidden p-2 -ml-2 text-[#64748B] hover:text-[#142D4E] hover:bg-[#F5F8FA] rounded-lg transition cursor-pointer"
+          aria-label="Open menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        {/* [CHANGED] Slightly smaller font size on mobile (text-[18px] md:text-[20px]) and truncate if long */}
+        <h2 className="text-[18px] md:text-[20px] font-semibold text-[#142D4E] truncate">{title}</h2>
+      </div>
 
       {/* Right Side: Notifications + Profile */}
-      <div className="flex items-center gap-4">
+      {/* [CHANGED] Adjusted gap for mobile (gap-2 sm:gap-4) */}
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         {/* Notification Bell & Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
@@ -78,7 +97,8 @@ export default function Header({ title = 'Dashboard', user, onNavigate }) {
           {showNotifications && (
             <div
               style={{ backgroundColor: '#FFFFFF' }}
-              className="absolute right-0 mt-2 w-80 bg-white border border-[#E2E8F0] rounded-[12px] shadow-lg overflow-hidden z-50"
+              // [CHANGED] Responsive width so dropdown fits on small phone screens without overflowing
+              className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white border border-[#E2E8F0] rounded-[12px] shadow-lg overflow-hidden z-50"
             >
               <div
                 style={{ backgroundColor: '#FFFFFF' }}

@@ -1,55 +1,43 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Camera,
   Type,
   Mic,
   BookOpen,
+  Activity,
+  CheckCircle2,
+  Flame,
   ArrowRight,
+  // [ADDED] Icon for the Retry button
+  RefreshCw,
 } from 'lucide-react';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
-// Convert/remove any Singlish words coming from backend into English-only text
-const SINGLISH_MAP = {
-  ayubowan: 'Hello / Welcome',
-  stuthi: 'Thank you',
-  sthuthi: 'Thank you',
-  istuthi: 'Thank you',
-  kohomada: 'How are you?',
-};
-
-function getEnglishText(item) {
-  const rawText = (item.text || item.translation || '').trim();
-  const rawSign = (item.sign || '').trim();
-
-  if (rawText) {
-    return rawText;
-  }
-
-  const mapped = SINGLISH_MAP[rawSign.toLowerCase()];
-  if (mapped) {
-    return mapped;
-  }
-
-  return rawSign || 'Translation activity';
+function formatName(name = 'User') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
 }
 
-function getEnglishLabel(item) {
-  const rawSign = (item.sign || '').trim();
-  if (!rawSign) {
-    return item.mode || 'Translation';
+function getModeBadgeClass(label = '') {
+  const normalized = label.toLowerCase();
+  if (normalized.includes('sign to text')) {
+    return 'bg-teal-50 text-[#0F766E] border-teal-200';
   }
-
-  if (SINGLISH_MAP[rawSign.toLowerCase()]) {
-    return item.mode || 'SLSL Gesture';
+  if (normalized.includes('text to sign')) {
+    return 'bg-blue-50 text-[#1D4ED8] border-blue-200';
   }
-
-  return rawSign;
+  if (normalized.includes('voice to sign')) {
+    return 'bg-purple-50 text-[#7E22CE] border-purple-200';
+  }
+  return 'bg-[#F5F8FA] text-[#142D4E] border-[#E2E8F0]';
 }
 
 export default function DashboardPage({
   user = { name: 'User' },
-  onLogout,
   onNavigate,
 }) {
   const [profile, setProfile] = useState(user);
@@ -67,23 +55,21 @@ export default function DashboardPage({
 
   const userEmail = user?.email;
 
-  // Load dashboard data from FastAPI + MySQL
-  useEffect(() => {
-    if (!userEmail) {
-      setLoading(false);
-      return;
-    }
+  // [CHANGED] Extracted fetchDashboard into useCallback so the Retry button can call it directly
+  const fetchDashboard = useCallback(
+    async (signal) => {
+      if (!userEmail) {
+        setLoading(false);
+        return;
+      }
 
-    const controller = new AbortController();
-
-    const fetchDashboard = async () => {
       try {
         setLoading(true);
         setError('');
 
         const res = await fetch(
           `${API_BASE_URL}/dashboard/${encodeURIComponent(userEmail)}`,
-          { signal: controller.signal }
+          signal ? { signal } : undefined
         );
 
         if (!res.ok) {
@@ -109,21 +95,23 @@ export default function DashboardPage({
       } catch (err) {
         if (err.name !== 'AbortError') {
           console.error('Failed to load dashboard data:', err);
-          setError('Unable to load dashboard data. Please try again.');
+          setError('Unable to load dashboard data. Please check your connection and try again.');
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (!signal?.aborted) {
           setLoading(false);
         }
       }
-    };
+    },
+    [userEmail]
+  );
 
-    fetchDashboard();
-
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchDashboard(controller.signal);
     return () => controller.abort();
-  }, [userEmail]);
+  }, [fetchDashboard]);
 
-  // Quick Actions
   const quickActions = [
     {
       title: 'Sign to Text',
@@ -152,65 +140,75 @@ export default function DashboardPage({
       btnText: 'Start Learning',
       icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
       page: 'learning',
-      onClick: () => onNavigate && onNavigate('learning'), // Learning Center link
     },
   ];
 
-  const fallbackActivities = [
-    { mode: 'Sign to Text', text: 'Hello → Greeting Sign', time: 'Today, 10:14 AM', status: '98% Confirmed' },
-    { mode: 'Text to Sign', text: 'How are you? → SLSL Animation', time: 'Yesterday, 4:32 PM', status: 'Completed' },
-    { mode: 'Voice to Sign', text: 'Thank you → SLSL Animation', time: 'Yesterday, 2:15 PM', status: 'Completed' },
+  const statCards = [
+    {
+      label: 'Total Translations',
+      value: Number(stats.total_translations || 0).toLocaleString(),
+      icon: <Activity className="w-5 h-5 text-[#14B8A6]" />,
+    },
+    {
+      label: 'Accuracy Rate',
+      value: stats.accuracy_rate,
+      icon: <CheckCircle2 className="w-5 h-5 text-[#16A34A]" />,
+    },
+    {
+      label: 'Lessons Completed',
+      value: stats.lessons_completed,
+      icon: <BookOpen className="w-5 h-5 text-[#0F766E]" />,
+    },
+    {
+      label: 'Current Streak',
+      value: stats.current_streak,
+      icon: <Flame className="w-5 h-5 text-[#F59E0B]" />,
+    },
   ];
-
-  const activitiesToShow = recentActivities.length > 0 ? recentActivities : fallbackActivities;
 
   return (
     <div className="space-y-6">
       {/* Welcome Card */}
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-[22px] font-bold text-[#142D4E]">
-              Welcome back, {profile?.name || user?.name || 'User'}! 👋
-            </h3>
-
-            <p className="text-[14px] text-[#64748B] mt-1">
-              AI-Powered Sri Lankan Sign Language (SLSL)
-              Communication Platform — bridge the gap instantly.
-            </p>
-          </div>
-        </div>
-
-        <div className="inline-block mt-3 px-3 py-1 bg-[#F5F8FA] border border-[#E2E8F0] rounded-full text-[12px] font-medium text-[#1E293B]">
-          Total Translations: {Number(stats.total_translations || 0).toLocaleString()}
-          {' • '}
-          Accuracy Rate: {stats.accuracy_rate}
-          {' • '}
-          Legacy Reference: 1,428 • 98.4%
-        </div>
+        <h3 className="text-[20px] sm:text-[22px] font-bold text-[#142D4E]">
+          Welcome back, {formatName(profile?.name || 'User')}! 👋
+        </h3>
+        <p className="text-[14px] text-[#64748B] mt-1">
+          AI-Powered Sri Lankan Sign Language (SLSL) Communication Platform — bridge the gap instantly.
+        </p>
       </div>
 
-      {/* Additional Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
-          <p className="text-[13px] text-[#64748B]">
-            Lessons Completed
-          </p>
-
-          <h4 className="text-2xl font-bold text-[#142D4E] mt-2">
-            {stats.lessons_completed}
-          </h4>
-        </div>
-
-        <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5">
-          <p className="text-[13px] text-[#64748B]">
-            Current Streak
-          </p>
-
-          <h4 className="text-2xl font-bold text-[#142D4E] mt-2">
-            {stats.current_streak}
-          </h4>
-        </div>
+      {/* [CHANGED] Added loading skeleton placeholders for the 4-card stats grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {loading
+          ? Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between animate-pulse"
+              >
+                <div className="space-y-2 w-2/3">
+                  <div className="h-3 bg-slate-200 rounded w-3/4" />
+                  <div className="h-7 bg-slate-200 rounded w-1/2" />
+                </div>
+                <div className="w-10 h-10 rounded-full bg-slate-200 shrink-0" />
+              </div>
+            ))
+          : statCards.map((card) => (
+              <div
+                key={card.label}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between"
+              >
+                <div>
+                  <p className="text-[13px] text-[#64748B]">{card.label}</p>
+                  <h4 className="text-2xl font-bold text-[#142D4E] mt-1">
+                    {card.value}
+                  </h4>
+                </div>
+                <div className="w-10 h-10 rounded-full bg-[#F5F8FA] flex items-center justify-center shrink-0">
+                  {card.icon}
+                </div>
+              </div>
+            ))}
       </div>
 
       {/* Quick Actions */}
@@ -218,7 +216,6 @@ export default function DashboardPage({
         <h4 className="text-[16px] font-semibold text-[#142D4E] mb-3">
           Quick Actions
         </h4>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((card) => (
             <div
@@ -226,21 +223,16 @@ export default function DashboardPage({
               className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between"
             >
               <div>
-                <div className="mb-3">
-                  {card.icon}
-                </div>
-
+                <div className="mb-3">{card.icon}</div>
                 <h5 className="text-[16px] font-semibold text-[#1E293B]">
                   {card.title}
                 </h5>
-
                 <p className="text-[13px] text-[#64748B] mt-1 leading-relaxed">
                   {card.desc}
                 </p>
               </div>
-
               <button
-                onClick={() => (card.onClick ? card.onClick() : onNavigate?.(card.page))}
+                onClick={() => onNavigate?.(card.page)}
                 className="mt-4 w-full h-[40px] bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
               >
                 {card.btnText}
@@ -256,8 +248,8 @@ export default function DashboardPage({
           <h4 className="text-[16px] font-semibold text-[#142D4E]">
             Recent Translation Activities
           </h4>
-
           <button
+            type="button"
             onClick={() => onNavigate?.('history')}
             className="text-[13px] text-[#0F766E] font-medium flex items-center gap-1 hover:underline cursor-pointer"
           >
@@ -266,48 +258,76 @@ export default function DashboardPage({
           </button>
         </div>
 
+        {/* [CHANGED] Added skeleton rows for loading state and Retry button for error state */}
         {loading ? (
-          <p className="text-sm text-[#64748B] py-4">
-            Loading dashboard data...
-          </p>
+          <div className="space-y-3 py-2 animate-pulse">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-[#E2E8F0] last:border-0"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="h-5 w-24 bg-slate-200 rounded-full" />
+                  <div className="h-4 w-36 bg-slate-200 rounded" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-3 w-16 bg-slate-200 rounded" />
+                  <div className="h-5 w-24 bg-slate-200 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : error ? (
-          <p className="text-sm text-red-600 py-4">
-            {error}
-          </p>
-        ) : activitiesToShow.length === 0 ? (
+          <div className="py-6 flex flex-col items-center justify-center gap-3 text-center">
+            <p className="text-sm text-red-600">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchDashboard()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F766E] hover:bg-[#0d655e] text-white text-[13px] font-medium rounded-[8px] transition cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Retry
+            </button>
+          </div>
+        ) : recentActivities.length === 0 ? (
           <p className="text-sm text-[#64748B] py-4">
             No recent translation activities found.
           </p>
         ) : (
           <div className="divide-y divide-[#E2E8F0]">
-            {activitiesToShow.map((item, index) => (
-              <div
-                key={item.id ?? index}
-                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="font-medium text-[#142D4E]">
-                    {getEnglishLabel(item)}
-                  </span>
+            {recentActivities.map((item, index) => {
+              const modeLabel = item.sign || item.mode || 'Translation';
+              return (
+                <div
+                  key={item.id ?? index}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]"
+                >
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className={`px-2.5 py-0.5 border rounded-full text-[12px] font-medium ${getModeBadgeClass(
+                        modeLabel
+                      )}`}
+                    >
+                      {modeLabel}
+                    </span>
+                    <span className="text-[#1E293B] font-medium">
+                      {item.text || item.translation || 'Translation activity'}
+                    </span>
+                  </div>
 
-                  <span className="text-[#1E293B]">
-                    {getEnglishText(item)}
-                  </span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[12px] text-[#64748B]">
+                      {item.time || item.created_at || 'Recently'}
+                    </span>
+                    <span className="px-2.5 py-0.5 bg-green-50 text-[#16A34A] border border-green-200 rounded-full text-[12px] font-medium">
+                      {item.confidence != null
+                        ? `${item.confidence}% Confirmed`
+                        : item.status || 'Completed'}
+                    </span>
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <span className="text-[12px] text-[#64748B]">
-                    {item.time || item.created_at || 'Recently'}
-                  </span>
-
-                  <span className="px-2.5 py-0.5 bg-green-50 text-[#16A34A] border border-green-200 rounded-full text-[12px] font-medium">
-                    {item.confidence != null
-                      ? `${item.confidence}% Confirmed`
-                      : item.status || 'Completed'}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
