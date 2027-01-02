@@ -106,8 +106,9 @@ export default function SignToText() {
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Sign to Text Translation</h1>
+          {/* [CHANGED] Updated SLSL (Sri Lankan Sign Language) to ASL (American Sign Language) */}
           <p style={styles.subtitle}>
-            Real-time SLSL (Sri Lankan Sign Language) Recognition
+            Real-time ASL (American Sign Language) Recognition
           </p>
         </div>
         <div style={styles.headerRight}>
@@ -279,11 +280,6 @@ const styles = {
     fontSize: "13px",
     fontWeight: 600,
   },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)",
-    gap: "20px",
-  },
   rightCol: { display: "flex", flexDirection: "column", gap: "16px" },
   card: {
     backgroundColor: "#FFFFFF",
@@ -297,6 +293,8 @@ const styles = {
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: "14px",
+    flexWrap: "wrap",
+    gap: "8px",
   },
   cardTitle: { fontSize: "16px", fontWeight: 600, color: "#142D4E" },
   badgeLive: {
@@ -374,6 +372,7 @@ const styles = {
     gap: "8px",
     fontSize: "13px",
     color: "#64748B",
+    flexWrap: "wrap",
   },
   recognizedBox: {
     marginTop: "10px",
@@ -406,5 +405,7 @@ const styles = {
     padding: "10px 0",
     borderBottom: "1px solid #E2E8F0",
     fontSize: "14px",
+    flexWrap: "wrap",
+    gap: "6px",
   },
 };

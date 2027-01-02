@@ -50,7 +50,8 @@ export default function Sidebar({
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div>
               <h1 className="text-[22px] font-bold tracking-wide">SAYORA</h1>
-              <p className="text-[11px] text-slate-400">SLSL Bridge Platform</p>
+              {/* [CHANGED] Updated SLSL to ASL */}
+              <p className="text-[11px] text-slate-400">ASL Bridge Platform</p>
             </div>
             {/* Close button visible only on mobile/tablet (below lg) */}
             <button

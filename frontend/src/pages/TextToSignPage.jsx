@@ -238,7 +238,8 @@ export default function TextToSignPage({
 
               <div className="sayora-tts-avatar-top">
                 <h4>Sign Language Avatar</h4>
-                <span className="sayora-tts-live-tag">Live Rendering • SLSL Avatar</span>
+                {/* [CHANGED] Updated SLSL to ASL */}
+                <span className="sayora-tts-live-tag">Live Rendering • ASL Avatar</span>
               </div>
 
               <div className="sayora-tts-stage">
@@ -246,7 +247,8 @@ export default function TextToSignPage({
                   <div className="sayora-tts-avatar-emoji" aria-hidden="true">
                     🤟
                   </div>
-                  <p>{isPlaying ? 'Playing SLSL gesture...' : 'SLSL Avatar Ready'}</p>
+                  {/* [CHANGED] Updated SLSL to ASL */}
+                  <p>{isPlaying ? 'Playing ASL gesture...' : 'ASL Avatar Ready'}</p>
                 </div>
 
                 <div className="sayora-tts-scrubber">

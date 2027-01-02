@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Flame,
   ArrowRight,
-  // [ADDED] Icon for the Retry button
   RefreshCw,
 } from 'lucide-react';
 
@@ -55,7 +54,6 @@ export default function DashboardPage({
 
   const userEmail = user?.email;
 
-  // [CHANGED] Extracted fetchDashboard into useCallback so the Retry button can call it directly
   const fetchDashboard = useCallback(
     async (signal) => {
       if (!userEmail) {
@@ -115,7 +113,8 @@ export default function DashboardPage({
   const quickActions = [
     {
       title: 'Sign to Text',
-      desc: 'Translate live SLSL gestures via camera into English text.',
+      // [CHANGED] Updated SLSL to ASL
+      desc: 'Translate live ASL gestures via camera into English text.',
       btnText: 'Launch Camera',
       icon: <Camera className="w-6 h-6 text-[#14B8A6]" />,
       page: 'sign-to-text',
@@ -136,7 +135,8 @@ export default function DashboardPage({
     },
     {
       title: 'Learning Center',
-      desc: 'Practice Sri Lankan Sign Language gestures & SLSL dictionary.',
+      // [CHANGED] Updated Sri Lankan Sign Language & SLSL to American Sign Language & ASL
+      desc: 'Practice American Sign Language gestures & ASL dictionary.',
       btnText: 'Start Learning',
       icon: <BookOpen className="w-6 h-6 text-[#14B8A6]" />,
       page: 'learning',
@@ -173,12 +173,13 @@ export default function DashboardPage({
         <h3 className="text-[20px] sm:text-[22px] font-bold text-[#142D4E]">
           Welcome back, {formatName(profile?.name || 'User')}! 👋
         </h3>
+        {/* [CHANGED] Updated Sri Lankan Sign Language (SLSL) to American Sign Language (ASL) */}
         <p className="text-[14px] text-[#64748B] mt-1">
-          AI-Powered Sri Lankan Sign Language (SLSL) Communication Platform — bridge the gap instantly.
+          AI-Powered American Sign Language (ASL) Communication Platform — bridge the gap instantly.
         </p>
       </div>
 
-      {/* [CHANGED] Added loading skeleton placeholders for the 4-card stats grid */}
+      {/* 4-card statistics grid with loading skeletons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {loading
           ? Array.from({ length: 4 }).map((_, idx) => (
@@ -258,7 +259,6 @@ export default function DashboardPage({
           </button>
         </div>
 
-        {/* [CHANGED] Added skeleton rows for loading state and Retry button for error state */}
         {loading ? (
           <div className="space-y-3 py-2 animate-pulse">
             {Array.from({ length: 3 }).map((_, idx) => (
