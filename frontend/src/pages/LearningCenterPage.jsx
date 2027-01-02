@@ -1,8 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter, X, Play, CheckCircle } from 'lucide-react';
 
-
-const API_URL = 'http://127.0.0.1:8001/api/learning';
+const API_URL = 'http://127.0.0.1:8000/api/learning';
 
 const CATEGORIES = [
   'All Lessons',
@@ -26,10 +25,10 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
   });
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
+  const [activeLesson, setActiveLesson] = useState(null);
 
   const userId = (user?.name || 'chathuni').toLowerCase();
 
-  // Backend එකෙන් Lessons සහ Metrics load කරගැනීම
   const fetchLearningData = async () => {
     try {
       const [lessonsRes, metricsRes] = await Promise.all([
@@ -57,19 +56,15 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
     fetchLearningData();
   }, [userId]);
 
-  // Button click කළාම Progress එක Real-time update කිරීම
-  const handleLessonAction = async (lesson) => {
-    // 0% නම් 40% කරනවා, 40% නම් 100% (Complete) කරනවා
-    const nextProgress = lesson.progress === 0 ? 40 : 100;
-    setUpdatingId(lesson.id);
-
+  const updateProgress = async (lessonId, nextProgress) => {
+    setUpdatingId(lessonId);
     try {
       const response = await fetch(`${API_URL}/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           user_id: userId,
-          lesson_id: lesson.id,
+          lesson_id: lessonId,
           progress: nextProgress,
         }),
       });
@@ -78,9 +73,12 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
         const data = await response.json();
         setLessons((prev) =>
           prev.map((item) =>
-            item.id === lesson.id ? { ...item, progress: data.progress } : item
+            item.id === lessonId ? { ...item, progress: data.progress } : item
           )
         );
+        if (activeLesson && activeLesson.id === lessonId) {
+          setActiveLesson((prev) => ({ ...prev, progress: data.progress }));
+        }
         if (data.metrics) {
           setMetrics(data.metrics);
         }
@@ -89,6 +87,13 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
       console.error('Error updating lesson progress:', error);
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleOpenLesson = (lesson) => {
+    setActiveLesson(lesson);
+    if (lesson.progress === 0) {
+      updateProgress(lesson.id, 40);
     }
   };
 
@@ -108,7 +113,7 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
         <div>
           <h1 className="text-2xl font-bold text-[#0F172A]">Learning Center</h1>
           <p className="text-sm text-[#64748B] mt-1">
-            Master Sri Lankan Sign Language (SLSL) with interactive AI-guided lessons
+            Master English-to-Sign Language with interactive video lessons
           </p>
         </div>
 
@@ -198,13 +203,21 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
                   </span>
                 </div>
 
-                {/* Lesson Image */}
-                <div className="w-full h-36 bg-[#F1F5F9] rounded-[8px] overflow-hidden mb-3 flex items-center justify-center">
+                {/* Lesson Thumbnail with Play Overlay */}
+                <div
+                  onClick={() => handleOpenLesson(lesson)}
+                  className="relative w-full h-36 bg-[#F1F5F9] rounded-[8px] overflow-hidden mb-3 flex items-center justify-center cursor-pointer group"
+                >
                   <img
                     src={lesson.image}
                     alt={lesson.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow">
+                      <Play size={18} className="text-[#0F766E] ml-0.5" fill="currentColor" />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Title & Description */}
@@ -241,7 +254,7 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
                   </div>
 
                   <button
-                    onClick={() => handleLessonAction(lesson)}
+                    onClick={() => handleOpenLesson(lesson)}
                     disabled={isUpdating}
                     className={`px-3.5 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap cursor-pointer transition-colors disabled:opacity-60 ${
                       isCompleted
@@ -249,9 +262,7 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
                         : 'bg-[#0F766E] text-white hover:bg-[#0D9488]'
                     }`}
                   >
-                    {isUpdating
-                      ? 'Saving...'
-                      : isCompleted
+                    {isCompleted
                       ? 'Review Lesson'
                       : isInProgress
                       ? 'Continue Lesson'
@@ -265,6 +276,79 @@ export default function LearningCenterPage({ user = { name: 'Chathuni' }, onLogo
       ) : (
         <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-10 text-center text-[#64748B]">
           No lessons found matching your search.
+        </div>
+      )}
+
+      {/* YouTube Video Lesson Modal */}
+      {activeLesson && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[16px] max-w-3xl w-full overflow-hidden shadow-2xl">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0]">
+              <div>
+                <p className="text-xs font-medium text-[#0F766E]">
+                  {activeLesson.lessonNumber}
+                </p>
+                <h2 className="text-lg font-bold text-[#0F172A]">
+                  {activeLesson.title}
+                </h2>
+              </div>
+              <button
+                onClick={() => setActiveLesson(null)}
+                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Embedded YouTube Video */}
+            <div className="w-full aspect-video bg-black">
+              {activeLesson.videoUrl ? (
+                <iframe
+                  className="w-full h-full"
+                  src={activeLesson.videoUrl}
+                  title={activeLesson.title}
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-white text-sm">
+                  No video available for this lesson yet.
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 py-4 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-xs text-[#475569] flex-1">
+                {activeLesson.description}
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => setActiveLesson(null)}
+                  className="px-4 py-2 rounded-[8px] text-xs font-medium border border-[#CBD5E1] text-[#334155] hover:bg-white cursor-pointer"
+                >
+                  Close
+                </button>
+                {activeLesson.progress < 100 ? (
+                  <button
+                    onClick={() => updateProgress(activeLesson.id, 100)}
+                    disabled={updatingId === activeLesson.id}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-xs font-medium bg-[#0F766E] text-white hover:bg-[#0D9488] cursor-pointer disabled:opacity-60"
+                  >
+                    <CheckCircle size={15} />
+                    {updatingId === activeLesson.id ? 'Saving...' : 'Mark as Completed'}
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold bg-[#ECFDF5] text-[#0F766E]">
+                    <CheckCircle size={15} />
+                    Completed
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </main>
