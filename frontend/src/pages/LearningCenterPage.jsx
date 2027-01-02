@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Search, Filter, X, Play, CheckCircle } from 'lucide-react';
 
-const API_URL = 'http://127.0.0.1:8001/api/learning';
+const API_URL = 'http://127.0.0.1:8000/api/learning';
 
 const CATEGORIES = [
   'All Lessons',
