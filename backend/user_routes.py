@@ -153,9 +153,9 @@ def public_user(user: dict) -> dict:
 
 
 RECENT_TRANSLATIONS: List[dict] = [
-    {"id": 1, "sign": "Ayubowan", "text": "Hello / Welcome", "time": "2 mins ago", "confidence": 99.1},
-    {"id": 2, "sign": "Sthuthi", "text": "Thank you", "time": "15 mins ago", "confidence": 98.4},
-    {"id": 3, "sign": "Kohomada", "text": "How are you?", "time": "1 hour ago", "confidence": 97.8},
+    {"id": 1, "sign": "Sign to Text", "text": "Hello / Welcome", "time": "2 mins ago", "confidence": 99.1},
+    {"id": 2, "sign": "Text to Sign", "text": "Thank you", "time": "15 mins ago", "confidence": 98.4},
+    {"id": 3, "sign": "Voice to Sign", "text": "How are you?", "time": "1 hour ago", "confidence": 97.8},
 ]
 
 

@@ -89,6 +89,7 @@ function App() {
         <Header
           title={PAGE_TITLES[currentPage] || 'SAYORA'}
           user={currentUser}
+          onNavigate={setCurrentPage}
         />
 
         <main className="p-6 flex-1 overflow-y-auto">{renderPage()}</main>
