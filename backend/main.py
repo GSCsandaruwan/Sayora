@@ -41,5 +41,7 @@ app.include_router(learning_router)
 app.include_router(voice_to_sign_router)
 app.include_router(learning_router)
 
+from text_to_sign_routes import router as text_to_sign_router
+app.include_router(text_to_sign_router)
 from user_routes import router as user_router
 app.include_router(user_router)

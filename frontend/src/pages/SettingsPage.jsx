@@ -1,5 +1,16 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { Globe, Bell, Camera, Lock, Check, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
+import {
+  Globe,
+  Bell,
+  Camera,
+  Lock,
+  Check,
+  Save,
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
@@ -19,6 +30,10 @@ export default function SettingsPage({ user = { email: 'chathunithennakoon1008@g
     newPass: '',
     confirmPass: '',
   });
+
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const [savedBanner, setSavedBanner] = useState('');
   const [error, setError] = useState('');
@@ -138,6 +153,9 @@ export default function SettingsPage({ user = { email: 'chathunithennakoon1008@g
       }
 
       setPasswords({ current: '', newPass: '', confirmPass: '' });
+      setShowCurrent(false);
+      setShowNew(false);
+      setShowConfirm(false);
       showSuccess('Password updated successfully!');
     } catch (err) {
       setError('Cannot connect to the server. Make sure FastAPI backend and MySQL are running.');
@@ -293,39 +311,74 @@ export default function SettingsPage({ user = { email: 'chathunithennakoon1008@g
           <h3 className="text-[16px] font-semibold text-[#142D4E]">Change Password</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <input
-            type="password"
-            required
-            placeholder="Current password"
-            value={passwords.current}
-            onChange={(e) => {
-              setPasswords({ ...passwords, current: e.target.value });
-              if (error) setError('');
-            }}
-            className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
-          />
-          <input
-            type="password"
-            required
-            placeholder="New password"
-            value={passwords.newPass}
-            onChange={(e) => {
-              setPasswords({ ...passwords, newPass: e.target.value });
-              if (error) setError('');
-            }}
-            className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
-          />
-          <input
-            type="password"
-            required
-            placeholder="Confirm new password"
-            value={passwords.confirmPass}
-            onChange={(e) => {
-              setPasswords({ ...passwords, confirmPass: e.target.value });
-              if (error) setError('');
-            }}
-            className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
-          />
+          {/* Current Password */}
+          <div className="relative">
+            <input
+              type={showCurrent ? 'text' : 'password'}
+              required
+              placeholder="Current password"
+              value={passwords.current}
+              onChange={(e) => {
+                setPasswords({ ...passwords, current: e.target.value });
+                if (error) setError('');
+              }}
+              className="w-full h-[42px] pl-3 pr-10 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowCurrent(!showCurrent)}
+              className="text-[#64748B] hover:text-[#1E293B] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+              aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+            >
+              {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* New Password */}
+          <div className="relative">
+            <input
+              type={showNew ? 'text' : 'password'}
+              required
+              placeholder="New password"
+              value={passwords.newPass}
+              onChange={(e) => {
+                setPasswords({ ...passwords, newPass: e.target.value });
+                if (error) setError('');
+              }}
+              className="w-full h-[42px] pl-3 pr-10 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowNew(!showNew)}
+              className="text-[#64748B] hover:text-[#1E293B] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+              aria-label={showNew ? 'Hide new password' : 'Show new password'}
+            >
+              {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Confirm New Password */}
+          <div className="relative">
+            <input
+              type={showConfirm ? 'text' : 'password'}
+              required
+              placeholder="Confirm new password"
+              value={passwords.confirmPass}
+              onChange={(e) => {
+                setPasswords({ ...passwords, confirmPass: e.target.value });
+                if (error) setError('');
+              }}
+              className="w-full h-[42px] pl-3 pr-10 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm(!showConfirm)}
+              className="text-[#64748B] hover:text-[#1E293B] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+              aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+            >
+              {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
 
         {passwords.newPass && (
