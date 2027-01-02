@@ -10,6 +10,8 @@ import VoiceToSignPage from './pages/VoiceToSignPage';
 import LearningCenterPage from './pages/LearningCenterPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
+import HistoryPage from './pages/HistoryPage';
+
 
 const PAGE_TITLES = {
   dashboard: 'Dashboard',
@@ -19,6 +21,8 @@ const PAGE_TITLES = {
   learning: 'Learning Center',
   profile: 'My Profile',
   settings: 'Settings',
+  history: 'Translation History',
+
 };
 
 function App() {
@@ -83,6 +87,9 @@ function App() {
         return <ProfilePage {...pageProps} />;
       case 'settings':
         return <SettingsPage {...pageProps} />;
+      case 'history':
+        return <HistoryPage {...pageProps} />;
+
       default:
         return <DashboardPage {...pageProps} />;
     }
