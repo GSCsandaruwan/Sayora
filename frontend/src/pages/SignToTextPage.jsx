@@ -177,7 +177,7 @@ export default function SignToText() {
 
           {/* Model Info */}
           <div style={styles.metaRow}>
-            <span>Model: SLSL v2.1</span>
+            <span>Model: ASL v2.1</span>
             <span>·</span>
             <span>Confidence: {confidence || "—"}</span>
           </div>

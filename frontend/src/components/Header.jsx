@@ -1,19 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-// [CHANGED] Added Menu icon for mobile sidebar toggle
 import { Bell, CheckCircle2, Info, Menu } from 'lucide-react';
 
-// [CHANGED] Added onMenuClick prop to open the sidebar on mobile
 export default function Header({ title = 'Dashboard', user, onNavigate, onMenuClick }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const dropdownRef = useRef(null);
 
-  // [CHANGED] Converted comment to English
   // Sample notifications (can be loaded from backend later)
   const [notifications, setNotifications] = useState([
     {
       id: 1,
       title: 'Welcome to SAYORA!',
-      desc: 'Your account is ready for SLSL translation.',
+      // [CHANGED] Updated SLSL to ASL
+      desc: 'Your account is ready for ASL translation.',
       time: 'Just now',
       read: false,
       type: 'success',
@@ -30,7 +28,6 @@ export default function Header({ title = 'Dashboard', user, onNavigate, onMenuCl
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // [CHANGED] Converted comment to English
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -58,12 +55,10 @@ export default function Header({ title = 'Dashboard', user, onNavigate, onMenuCl
   return (
     <header
       style={{ backgroundColor: '#FFFFFF' }}
-      // [CHANGED] Adjusted horizontal padding for mobile (px-4 md:px-6)
       className="h-[68px] bg-white border-b border-[#E2E8F0] px-4 md:px-6 flex items-center justify-between sticky top-0 z-30"
     >
-      {/* [CHANGED] Wrapped menu button and title in a flex container */}
       <div className="flex items-center gap-3 min-w-0">
-        {/* [ADDED] Hamburger menu button (visible only on mobile/tablet below lg) */}
+        {/* Hamburger menu button (visible only on mobile/tablet below lg) */}
         <button
           type="button"
           onClick={onMenuClick}
@@ -73,12 +68,10 @@ export default function Header({ title = 'Dashboard', user, onNavigate, onMenuCl
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* [CHANGED] Slightly smaller font size on mobile (text-[18px] md:text-[20px]) and truncate if long */}
         <h2 className="text-[18px] md:text-[20px] font-semibold text-[#142D4E] truncate">{title}</h2>
       </div>
 
       {/* Right Side: Notifications + Profile */}
-      {/* [CHANGED] Adjusted gap for mobile (gap-2 sm:gap-4) */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         {/* Notification Bell & Dropdown */}
         <div className="relative" ref={dropdownRef}>
@@ -97,7 +90,6 @@ export default function Header({ title = 'Dashboard', user, onNavigate, onMenuCl
           {showNotifications && (
             <div
               style={{ backgroundColor: '#FFFFFF' }}
-              // [CHANGED] Responsive width so dropdown fits on small phone screens without overflowing
               className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white border border-[#E2E8F0] rounded-[12px] shadow-lg overflow-hidden z-50"
             >
               <div

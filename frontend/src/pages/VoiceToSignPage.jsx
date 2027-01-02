@@ -20,7 +20,7 @@ const VoiceToSignPage = () => {
   const [activeTokenIndex, setActiveTokenIndex] = useState(0);
   const [statusMessage, setStatusMessage] = useState("");
 
-  // [CHANGED] Dynamically generate tokens from recognizedText instead of hardcoded array
+  // Dynamically generate tokens from recognizedText instead of hardcoded array
   const tokens = useMemo(() => {
     const cleaned = recognizedText
       .replace(/[^\w\s]/g, "")
@@ -102,7 +102,7 @@ const VoiceToSignPage = () => {
     window.speechSynthesis.speak(utterance);
   };
 
-  // [ADDED] Keep activeTokenIndex in bounds when tokens change
+  // Keep activeTokenIndex in bounds when tokens change
   useEffect(() => {
     if (activeTokenIndex >= tokens.length && tokens.length > 0) {
       setActiveTokenIndex(0);
@@ -123,10 +123,11 @@ const VoiceToSignPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto">
-      {/* [CHANGED] English-only comment: Sub-header description */}
+      {/* Sub-header description */}
       <div className="mb-4">
+        {/* [CHANGED] Updated SLSL to ASL */}
         <p className="text-sm text-slate-500">
-          Translate spoken English into SLSL sign animations in real-time
+          Translate spoken English into ASL sign animations in real-time
         </p>
       </div>
 
@@ -243,7 +244,7 @@ const VoiceToSignPage = () => {
                 )}
               </p>
 
-              {/* [ADDED] Inline status/error message for unsupported browser or mic issues */}
+              {/* Inline status/error message for unsupported browser or mic issues */}
               {statusMessage && (
                 <p className="text-xs text-amber-600 mt-2 text-center">
                   {statusMessage}
@@ -271,7 +272,7 @@ const VoiceToSignPage = () => {
             </div>
           </div>
 
-          {/* [CHANGED] Responsive flex-wrap for mobile screens */}
+          {/* Responsive flex-wrap for mobile screens */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-5 mt-4 border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -303,7 +304,8 @@ const VoiceToSignPage = () => {
           </div>
         </section>
 
-        {/* RIGHT CARD: SLSL Sign Language Display */}
+        {/* [CHANGED] Updated comment from SLSL to ASL */}
+        {/* RIGHT CARD: ASL Sign Language Display */}
         <section className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
           <div>
             {/* Card Header */}
@@ -315,8 +317,9 @@ const VoiceToSignPage = () => {
                 <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wide">
                   Sign Language Animation
                 </p>
+                {/* [CHANGED] Updated SLSL to ASL */}
                 <h2 className="text-base font-bold text-slate-800">
-                  SLSL Sign Language Display
+                  ASL Sign Language Display
                 </h2>
               </div>
             </div>
@@ -327,8 +330,9 @@ const VoiceToSignPage = () => {
                 <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-teal-100/70 border-4 border-white shadow-md flex items-center justify-center text-5xl sm:text-6xl mb-3">
                   👋
                 </div>
+                {/* [CHANGED] Updated SLSL to ASL */}
                 <p className="text-xs text-slate-400">
-                  SLSL Avatar Animation Preview
+                  ASL Avatar Animation Preview
                 </p>
               </div>
 
@@ -341,7 +345,7 @@ const VoiceToSignPage = () => {
               </div>
             </div>
 
-            {/* [CHANGED] Removed duplicate Pause button and added flex-wrap for mobile */}
+            {/* Playback Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
               <div className="flex items-center gap-2">
                 <button
@@ -419,7 +423,7 @@ const VoiceToSignPage = () => {
             </div>
           </div>
 
-          {/* [CHANGED] Responsive stacking on very small mobile screens */}
+          {/* Responsive stacking on very small mobile screens */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-5 mt-4 border-t border-slate-100">
             <button
               type="button"
@@ -440,7 +444,6 @@ const VoiceToSignPage = () => {
           </div>
         </section>
       </div>
-      
     </div>
   );
 };
