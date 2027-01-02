@@ -3,14 +3,27 @@ import { User, Mail, Shield, Calendar, Edit3, Check, X, Award, AlertCircle } fro
 
 const API_BASE_URL = 'http://127.0.0.1:8000/api';
 
+// [ADDED] Helper function to capitalize each word in the user's name
+function formatName(name = 'User') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunithennakoon1008@gmail.com' } }) {
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
     name: user.name || 'Sayora',
     email: user.email || 'chathunithennakoon1008@gmail.com',
-    role: user.role || 'SLSL Learner & User',
+    // [CHANGED] Updated SLSL to ASL
+    role: user.role ? user.role.replace(/SLSL/g, 'ASL') : 'ASL Learner & User',
     phone: user.phone || '',
-    bio: user.bio || 'Using SAYORA to bridge Sri Lankan Sign Language communication in real time.',
+    // [CHANGED] Updated Sri Lankan Sign Language to American Sign Language
+    bio: user.bio
+      ? user.bio.replace(/Sri Lankan Sign Language/g, 'American Sign Language').replace(/SLSL/g, 'ASL')
+      : 'Using SAYORA to bridge American Sign Language communication in real time.',
     member_since: user.member_since || 'December 2026',
   });
   const [draft, setDraft] = useState(profile);
@@ -27,8 +40,16 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
         if (!res.ok) return;
         const data = await res.json();
         if (data.user) {
-          setProfile(data.user);
-          setDraft(data.user);
+          // [CHANGED] Ensure any legacy SLSL text from the database displays as ASL
+          const normalizedUser = {
+            ...data.user,
+            role: data.user.role ? data.user.role.replace(/SLSL/g, 'ASL') : 'ASL Learner & User',
+            bio: data.user.bio
+              ? data.user.bio.replace(/Sri Lankan Sign Language/g, 'American Sign Language').replace(/SLSL/g, 'ASL')
+              : 'Using SAYORA to bridge American Sign Language communication in real time.',
+          };
+          setProfile(normalizedUser);
+          setDraft(normalizedUser);
         }
       } catch (err) {
         console.error('Failed to load profile:', err);
@@ -117,14 +138,15 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
       )}
 
       {/* Profile Header Card */}
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-[#142D4E] text-white flex items-center justify-center text-[24px] font-bold shrink-0">
             {profile.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-[20px] font-bold text-[#142D4E]">{profile.name}</h2>
-            <p className="text-[14px] text-[#64748B]">{profile.email}</p>
+            {/* [CHANGED] Capitalized user name */}
+            <h2 className="text-[20px] font-bold text-[#142D4E]">{formatName(profile.name)}</h2>
+            <p className="text-[14px] text-[#64748B] break-all">{profile.email}</p>
             <span className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 bg-[#F5F8FA] border border-[#E2E8F0] rounded-full text-[12px] font-medium text-[#0F766E]">
               <Award className="w-3.5 h-3.5" /> {profile.role}
             </span>
@@ -143,7 +165,7 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
             <Edit3 className="w-4 h-4" /> Edit Profile
           </button>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleCancel}
               disabled={loading}
@@ -173,7 +195,7 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
       </div>
 
       {/* Personal Information */}
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 sm:p-6">
         <h3 className="text-[16px] font-semibold text-[#142D4E] mb-4">Personal Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
@@ -190,7 +212,7 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
               />
             ) : (
               <div className="flex items-center gap-2 text-[14px] text-[#1E293B] h-[42px] px-3 bg-[#F5F8FA] rounded-[8px]">
-                <User className="w-4 h-4 text-[#64748B]" /> {profile.name}
+                <User className="w-4 h-4 text-[#64748B]" /> {formatName(profile.name)}
               </div>
             )}
           </div>
@@ -208,8 +230,8 @@ export default function ProfilePage({ user = { name: 'Sayora', email: 'chathunit
                 className="w-full h-[42px] px-3 text-[14px] text-[#1E293B] border border-[#E2E8F0] rounded-[8px] focus:outline-none focus:border-[#0F766E]"
               />
             ) : (
-              <div className="flex items-center gap-2 text-[14px] text-[#1E293B] h-[42px] px-3 bg-[#F5F8FA] rounded-[8px]">
-                <Mail className="w-4 h-4 text-[#64748B]" /> {profile.email}
+              <div className="flex items-center gap-2 text-[14px] text-[#1E293B] h-[42px] px-3 bg-[#F5F8FA] rounded-[8px] overflow-x-auto">
+                <Mail className="w-4 h-4 text-[#64748B] shrink-0" /> {profile.email}
               </div>
             )}
           </div>
