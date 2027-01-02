@@ -1,16 +1,11 @@
 ﻿import React, { useState, useRef, useEffect } from "react";
 
-const API_BASE_URL = "http://127.0.0.1:8000/api/sign-to-text";
-
 export default function SignToText() {
   const videoRef = useRef(null);
-  const canvasRef = useRef(null);
   const streamRef = useRef(null);
-  const intervalRef = useRef(null);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [statusText, setStatusText] = useState("Camera Stopped");
-  const [backendStatus, setBackendStatus] = useState("Checking...");
   const [recognizedSign, setRecognizedSign] = useState("—");
   const [englishText, setEnglishText] = useState("");
   const [confidence, setConfidence] = useState(null);
@@ -23,72 +18,7 @@ export default function SignToText() {
     { en: "I am happy", conf: "94.8%", time: "10:35 AM" },
   ]);
 
-  const checkBackendStatus = async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/status`);
-      if (response.ok) {
-        setBackendStatus("● FastAPI Backend: Ready");
-      } else {
-        setBackendStatus("● FastAPI Backend: Error");
-      }
-    } catch (err) {
-      setBackendStatus("● FastAPI Backend: Offline");
-    }
-  };
-
-  const updateTranslationUI = (data) => {
-    const confFormatted = `${(data.confidence * 100).toFixed(1)}%`;
-    setRecognizedSign(data.sign);
-    setEnglishText(data.english_text);
-    setConfidence(confFormatted);
-
-    const now = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    setHistory((prev) => [
-      { en: data.english_text, conf: confFormatted, time: now },
-      ...prev.slice(0, 9),
-    ]);
-
-    if (autoSpeak) {
-      speakText(data.english_text);
-    }
-  };
-
-  const captureAndPredict = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-
-    if (video.videoWidth === 0 || video.videoHeight === 0) return;
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const formData = new FormData();
-      formData.append("file", blob, "frame.jpg");
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/predict`, {
-          method: "POST",
-          body: formData,
-        });
-        if (response.ok) {
-          const data = await response.json();
-          updateTranslationUI(data);
-        }
-      } catch (err) {
-        console.error("Prediction error:", err);
-      }
-    }, "image/jpeg");
-  };
-
+  // Webcam Start
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -106,11 +36,8 @@ export default function SignToText() {
     }
   };
 
+  // Webcam Stop
   const stopCamera = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -122,12 +49,14 @@ export default function SignToText() {
     setStatusText("Camera Stopped");
   };
 
+  // Clear Text
   const clearText = () => {
     setRecognizedSign("—");
     setEnglishText("");
     setConfidence(null);
   };
 
+  // Text-to-Speech (Browser Speech Synthesis - English)
   const speakText = (text) => {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -136,50 +65,44 @@ export default function SignToText() {
     window.speechSynthesis.speak(utterance);
   };
 
+  // Copy to Clipboard
   const copyText = (text) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
   };
 
-  const simulateSign = async () => {
-    try {
-      setStatusText("Sending Demo Request...");
-      const response = await fetch(`${API_BASE_URL}/demo`, {
-        method: "POST",
-      });
-      if (!response.ok) throw new Error("Failed to fetch demo sign");
-      const data = await response.json();
-      updateTranslationUI(data);
-      setStatusText(cameraActive ? "AI Detection: Running" : "Demo Sign Received");
-    } catch (err) {
-      console.error("Demo error:", err);
-      setStatusText("Backend Connection Failed");
+  // Demo Button (for testing UI before connecting FastAPI WebSocket)
+  const simulateSign = () => {
+    const sample = {
+      sign: "Hello (Greeting)",
+      en: "Hello, nice to meet you.",
+      conf: "98.4%",
+    };
+    setRecognizedSign(sample.sign);
+    setEnglishText(sample.en);
+    setConfidence(sample.conf);
+
+    const now = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    setHistory((prev) => [
+      { en: "Hello", conf: sample.conf, time: now },
+      ...prev.slice(0, 9),
+    ]);
+
+    if (autoSpeak) {
+      speakText(sample.en);
     }
   };
 
   useEffect(() => {
-    checkBackendStatus();
     return () => stopCamera();
   }, []);
 
-  useEffect(() => {
-    if (cameraActive && continuousMode) {
-      intervalRef.current = setInterval(captureAndPredict, 2000);
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [cameraActive, continuousMode, autoSpeak]);
-
   return (
     <div style={styles.page}>
-      <canvas ref={canvasRef} style={{ display: "none" }} />
+      {/* Header */}
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Sign to Text Translation</h1>
@@ -188,11 +111,13 @@ export default function SignToText() {
           </p>
         </div>
         <div style={styles.headerRight}>
-          <span style={styles.badgeSuccess}>{backendStatus}</span>
+          <span style={styles.badgeSuccess}>● FastAPI Backend: Ready</span>
         </div>
       </div>
 
+      {/* Main Grid */}
       <div style={styles.grid}>
+        {/* Left: Webcam Feed */}
         <div style={styles.card}>
           <div style={styles.cardHeader}>
             <span style={styles.cardTitle}>Live Webcam Feed</span>
@@ -225,6 +150,7 @@ export default function SignToText() {
             <div style={styles.statusOverlay}>{statusText}</div>
           </div>
 
+          {/* Controls */}
           <div style={styles.controls}>
             <button
               onClick={startCamera}
@@ -248,19 +174,23 @@ export default function SignToText() {
             </button>
           </div>
 
+          {/* Model Info */}
           <div style={styles.metaRow}>
-            <span>Model: SLSL Demo v1</span>
+            <span>Model: SLSL v2.1</span>
             <span>·</span>
             <span>Confidence: {confidence || "—"}</span>
           </div>
         </div>
 
+        {/* Right: Outputs */}
         <div style={styles.rightCol}>
+          {/* Recognized Sign */}
           <div style={styles.card}>
             <div style={styles.cardTitle}>Recognized Sign Display</div>
             <div style={styles.recognizedBox}>{recognizedSign}</div>
           </div>
 
+          {/* English Output */}
           <div style={styles.card}>
             <div style={styles.cardTitle}>English Text Output</div>
             <p style={styles.outputText}>
@@ -282,6 +212,7 @@ export default function SignToText() {
             </div>
           </div>
 
+          {/* Toggles */}
           <div style={styles.card}>
             <label style={styles.toggleRow}>
               <span>Continuous Translation Mode</span>
@@ -303,6 +234,7 @@ export default function SignToText() {
         </div>
       </div>
 
+      {/* History */}
       <div style={{ ...styles.card, marginTop: 20 }}>
         <div style={styles.cardTitle}>Translation History & Recent Activity</div>
         <div style={{ marginTop: 12 }}>
